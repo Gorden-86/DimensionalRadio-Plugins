@@ -99,11 +99,11 @@
       "license": "MIT",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.NixieClock.dll",
-      "fileMd5": "2253c7884a499d95cb626ef98631de38",
+      "fileMd5": "e944aaea90fcb526dc3157d07ef57fc7",
       "deps": [],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
-      "md5": "3e7de6ab6e00eea3729d8ca0d526ae67",
-      "size": 587756,
+      "md5": "836de365d9bed9e8117afe8e104b09b4",
+      "size": 588580,
       "notes": "1.0.0：改用真辉光管照片贴图（素材取自开源项目 Asterecho/Nixie，README 声明允许魔改），黑底键控成透明；插件代码 MIT，管子贴图的来源和授权在插件开源列表里展示。"
     },
     {
