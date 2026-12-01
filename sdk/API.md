@@ -51,6 +51,14 @@ ASS 的 `\k` 逐字标签映射成 `LyricWord` 就能吃到逐字扫描；SRT �
 | `SearchAsync` | `Task<IReadOnlyList<SourceVideo>> (string keyword, CancellationToken)` | 用户在场景页搜视频 |
 | `DownloadAsync` | `Task<DownloadedVideo> (SourceVideo video, string targetDirectory, IProgress<double>?, CancellationToken)` | 用户点下载；存什么格式插件自己定，宿主拿路径建场景 |
 
+**targetDirectory 是怎么给的**：值就是用户在设置里配置的视频目录（`Settings.VideoDirectory`），宿主调用前已确保目录存在。规矩三条：
+
+1. 插件把文件写进这个目录，文件名和格式插件自己定（比如按清晰度命名 mp4）；
+2. 返回的 `DownloadedVideo.Path` 必须是实际落盘文件的完整路径，宿主拿它建场景；
+3. 这是插件**唯一**允许写的位置 —— 写别处属于沙盒违规。文件落地后归宿主管：登记进曲库、统一清理孤儿文件，插件不用管后续。
+
+HTTP 下载本身也是插件自己的事（宿主不代下载），带自己的 HTTP 客户端、处理防盗链和清晰度协商，期间用 `IProgress<double>`（0~1）汇报进度给 UI。
+
 ### IVideoPanelPlugin —— 视频面板（继承 IVideoSourcePlugin，可选升级）
 
 | 成员 | 签名 | 触发时机 |
