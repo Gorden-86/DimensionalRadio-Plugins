@@ -99,11 +99,11 @@
       "license": "MIT",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.NixieClock.dll",
-      "fileMd5": "e7571d630c2dee7c00efcd49043c6913",
+      "fileMd5": "623194492664fbc955dfbccd13545f7e",
       "deps": [],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
-      "md5": "7be07709e834a7a4a8c550a4ec50b3dc",
-      "size": 16425,
+      "md5": "072f19786c86550debfeda3cc2b85219",
+      "size": 16435,
       "notes": "1.0.0：首个发布版本。24/12 小时制、四种辉光颜色、三档强度和尺寸，可置顶可拖动。"
     },
     {
