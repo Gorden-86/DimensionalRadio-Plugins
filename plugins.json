@@ -90,6 +90,23 @@
       "notes": "1.0.1：适配宿主卸载收尾（Shutdown），卸载频谱时立即关窗口释放文件。"
     },
     {
+      "id": "nixie-clock",
+      "name": "辉光管时钟",
+      "description": "桌面上的辉光管时钟，丝绕数字配琥珀辉光，复古电子仪器风。",
+      "author": "Dimensional Radio",
+      "version": "1.0.0",
+      "kind": "plugin",
+      "license": "MIT",
+      "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+      "file": "DimensionalRadio.Plugins.NixieClock.dll",
+      "fileMd5": "e7571d630c2dee7c00efcd49043c6913",
+      "deps": [],
+      "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
+      "md5": "7be07709e834a7a4a8c550a4ec50b3dc",
+      "size": 16425,
+      "notes": "1.0.0：首个发布版本。24/12 小时制、四种辉光颜色、三档强度和尺寸，可置顶可拖动。"
+    },
+    {
       "id": "mpv",
       "name": "libmpv",
       "description": "视频壁纸和预览用的播放引擎。",
