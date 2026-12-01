@@ -14,8 +14,20 @@
 | `Version` | `string` | 插件版本，跟程序集版本和清单 `version` 对齐 |
 | `Settings` | `IReadOnlyList<PluginSetting>` | 设置项声明，空数组表示不需要配置 |
 | `Initialize(IPluginContext context)` | `void` | 加载完成后宿主调一次，在这里拿上下文、初始化自己 |
+| `Shutdown()` | `void` | 卸载、重载之前宿主调一次，收尾用。带默认空实现，没有要清理的资源可以不实现 |
 
-生命周期：加载（MD5 + 契约声明过关）→ `Initialize` 调一次 → 宿主按能力接口按需调方法。卸载/更新时整个加载上下文被回收。
+### 生命周期契约
+
+完整路径：加载（MD5 + 契约声明过关）→ `Initialize` 调一次 → 宿主按能力接口按需调方法 → 卸载/更新前 `Shutdown` 调一次 → 整个加载上下文被回收。
+
+插件必须遵守的边界：
+
+1. **不要假设自己和主程序同寿**。插件可能在任何一次卸载、更新、禁用中结束生命周期，宿主随时可能不再调用你的任何方法。
+2. **生命周期结束后不得继续向宿主提交结果**。歌词提交、下载结果、日志都会被宿主拒绝或丢弃；别把"提交成功"写进自己的状态假设。
+3. **`Shutdown` 里收干净**：关掉自己开的窗口、停掉计时器和后台任务、解掉事件订阅、放开持有的宿主对象引用。`Shutdown` 可能被调多次，实现必须幂等（频谱插件的实现就是关窗口 + 置空引用，可参考示例）。
+4. **桌面面板插件的禁用路径是 `RefreshPanel`**：用户在设置页关掉插件开关后宿主会再调一次 `RefreshPanel`，插件读到关闭状态就该把桌面窗口收走——这是禁用场景的收尾时机，`Shutdown` 覆盖的是卸载场景。
+5. **宿主退出不保证调用 `Shutdown`**：主程序退出是直接结束进程，别拿 `Shutdown` 当存盘时机；需要持久化的状态在 `SetSetting` 写回时就已经落盘了。
+6. **资源释放尽早在 `Shutdown` 做，不靠终结器**。加载上下文回收依赖没有存活引用，窗口没关、任务没停都会导致插件 DLL 被占用、卸载延迟到下次启动。
 
 自动注入、不用手写的声明（SDK build targets 打到程序集上）：
 
@@ -34,6 +46,16 @@
 | `OnTrackChangedAsync` | `Task<bool> (LyricRequest request, ILyricsSink sink, CancellationToken)` | 每次换歌，宿主给**每个**歌词源广播一次；返回 `true` = 已向 sink 交词 |
 
 规矩：宿主不 await 不催，方法内随便跑异步；同一首歌里后交的词顶先交的，切歌后才交到的被丢弃；多个歌词源并存互不干扰，谁先交谁先上屏。
+
+### 请求时效性（必须遵守）
+
+**sink 就是这次请求的句柄**。宿主每次换歌广播都发新的 `ILyricsSink`，内部带请求序号；你只能往**本次调用传给你的 sink** 提交，宿主收到提交后核对序号，不属于当前这首歌的提交直接丢弃。由此推出：
+
+1. **提交不保证被接受**。切歌、重复请求、插件被禁用之后才交到的结果都会被宿主丢弃——你的返回值 `true` 只表示"我交了"，不代表上屏了。不要基于"提交必成功"维护内部状态。
+2. **`A → B → A` 的切歌序列是安全的**：切回 A 时宿主发的是新一轮广播，A 的旧请求结果对应旧 sink，交了也会被序号拦下；你该做的是正常响应新一轮广播，而不是缓存旧结果试图复用。
+3. **响应取消令牌**。宿主切歌时会取消上一轮广播的 `CancellationToken`，`OnTrackChangedAsync` 里读流、发请求时把令牌传下去（`HttpClient` 等原生支持）。切歌后继续跑完旧搜索不算错，但白耗流量；宿主靠序号兜底，你靠取消省资源。
+4. **禁用/卸载后不得再提交**。已经结束生命周期的插件，其结果宿主一律丢弃；接了取消令牌就别再爬旧请求。
+5. 这套机制不改变宿主的仲裁规则：多源之间谁先交谁上屏、后交顶先交，由宿主说了算，插件不做来源比较。
 
 ### ILyricsImporter —— 字幕文件导入
 
@@ -57,6 +79,15 @@ ASS 的 `\k` 逐字标签映射成 `LyricWord` 就能吃到逐字扫描；SRT �
 2. 返回的 `DownloadedVideo.Path` 必须是实际落盘文件的完整路径，宿主拿它建场景；
 3. 这是插件**唯一**允许写的位置 —— 写别处属于沙盒违规。文件落地后归宿主管：登记进曲库、统一清理孤儿文件，插件不用管后续。
 
+**交付契约**（宿主会按这些约定验收你的返回值）：
+
+- **返回即承诺成功**。`DownloadAsync` 正常返回时，`Path` 必须指向真实存在、可读、完整下载完的文件；分段下载（多 part 拼接）必须全部落地并合并完成才能返回。把半成品当成功结果返回，宿主建场景会失败，责任在插件。
+- **失败抛异常，取消抛 `OperationCanceledException`**。宿主区分三种结局：正常返回 = 成功；`OperationCanceledException`（或其子类）= 用户取消；其他异常 = 失败。异常消息会展示给用户，写人话。
+- **取消和失败要清理现场**。下载中途取消或出错，插件要删掉自己写的半成品文件和临时文件（`.part`、`.tmp` 之类），不要把垃圾留在用户目录里；别的插件或宿主落的文件不要动。
+- **不得覆盖已有文件**。目标目录里已经有同名文件时，换个文件名（加序号/清晰度后缀），或者复用它并确认内容完整后再返回——总之不能默默覆盖用户的文件。
+- **进度规范**：`IProgress<double>` 取值 0~1（0.5 = 一半），宿主映射成百分比；粒度随意，建议按数据块更新，别每字节一报。
+- 宿主拿到 `Path` 后会验证文件存在才建场景；路径指向目录、不存在或不可读的结果直接按失败处理。
+
 HTTP 下载本身也是插件自己的事（宿主不代下载），带自己的 HTTP 客户端、处理防盗链和清晰度协商，期间用 `IProgress<double>`（0~1）汇报进度给 UI。
 
 ### IVideoPanelPlugin —— 视频面板（继承 IVideoSourcePlugin，可选升级）
@@ -76,13 +107,15 @@ HTTP 下载本身也是插件自己的事（宿主不代下载），带自己的
 | `BeginLoginAsync` | `Task<QrLoginSession> (CancellationToken)` | 用户点「扫码登录」；拿到二维码 PNG 和轮询 key |
 | `PollLoginAsync` | `Task<QrLoginResult> (QrLoginSession, CancellationToken)` | 宿主定时轮询，用户确认前一直返回 Waiting/Scanned |
 
+成功拿到的 `Credential` 存进你自己的设置就是普通字符串，宿主不过手、不加密——见「敏感设置」一节的自守规矩。凭据过期不是异常状态：下次调用发现失效就引导用户重新走 `BeginLoginAsync`，别在日志里打印凭据内容。
+
 ### IDesktopPanelPlugin —— 桌面美化面板
 
 | 成员 | 签名 | 触发时机 |
 |---|---|---|
 | `RefreshPanel` | `void ()` | 启动、插件重载、设置页保存之后宿主都调一次；宿主保证 UI 线程 |
 
-插件自己读设置决定摆上桌面、收走还是按新参数重摆（桌面频谱就这么做的）。
+插件自己读设置决定摆上桌面、收走还是按新参数重摆（桌面频谱就这么做的）。**禁用插件的收尾就发生在这里**：开关关掉后再调的 `RefreshPanel` 就是你收走窗口的信号，别等 `Shutdown`。
 
 ### IOpenSourcePlugin —— 开源声明
 
@@ -104,6 +137,21 @@ HTTP 下载本身也是插件自己的事（宿主不代下载），带自己的
 | `GetThemeAccent` | `string ()` | 主程序当前配色的强调色，带 # 的 hex（如 `#7DD3FC`） |
 | `Log` | `void (string message)` | 写主程序日志，带插件 Id 前缀 |
 
+### 异常与日志
+
+1. **别连累宿主**。宿主调你的方法都有异常兜底（歌词源挂了算"没找到"，不影响别的源），但兜底是为了容错，不是让你随便抛——能自己处理的自己处理，该失败就失败并给出人话消息。
+2. **别吞掉影响功能的异常**。下载失败、解析失败这类必须让宿主知道的错误，抛出去或返回失败状态，静默吞掉只会让用户看到"没反应"。
+3. **日志走 `context.Log`**，别自己写文件、别 `Console.WriteLine`。宿主日志带你的插件 Id 前缀，用户能在日志页直接看到。
+4. **日志和异常消息里不得出现敏感信息**：Cookie、Token、API Key、完整 URL 里的凭据参数一律脱敏。
+5. 插件健康状态、禁用、恢复、UI 呈现全部由宿主判断和展示，插件不做自我健康上报。
+
+### 线程与异步
+
+1. 所有异步接口（`Async` 后缀）在宿主的后台上下文调用，耗时操作随便做；**唯一保证 UI 线程的是 `RefreshPanel`**——它常被用来直接操作 WPF 窗口。
+2. 除此之外不要假设回调线程：歌词提交可能在任意线程到达宿主（宿主自己会切回 UI 线程落地），你的内部状态自己保证线程安全。
+3. 不要阻塞异步调用（`.Result`、`.Wait()`），要等就用 `await`。
+4. 宿主给你的对象（context、sink、progress）不承诺线程安全，多线程使用请自行协调；你的内部并发（同时搜多个源、并行下载分片）自己管理。
+
 ## 四、数据记录
 
 | 记录 | 字段 | 用在哪 |
@@ -115,8 +163,8 @@ HTTP 下载本身也是插件自己的事（宿主不代下载），带自己的
 | `QrLoginSession` | Key, Url, QrPng | 一次登录会话，QrPng 是二维码 PNG 字节 |
 | `QrLoginResult` | State, Credential?, Message | 轮询结果；成功时 Credential 可直接存 |
 | `QrLoginState` | Waiting / Scanned / Expired / Success / Failed | 扫码状态 |
-| `LyricRequest` | Title, Artist, Album, DurationSeconds? | 换歌广播的请求，时长用来分辨同名不同版本 |
-| `LyricDocument` | Lines, Source | 一首歌的歌词，行已按时间排好，Source 是给人看的来源名 |
+| `LyricRequest` | Title, Artist, Album, DurationSeconds? | 换歌广播的请求，时长用来分辨同名不同版本。请求没有独立 ID 字段——每次广播的 sink 就是请求句柄，时效性靠它（见歌词时效性一节） |
+| `LyricDocument` | Lines, Source | 一首歌的歌词，行已按时间排好，Source 是给人看的来源名。**宿主不拿 Source 当来源身份**：一个插件就是一个来源，身份就是插件的 `Id`，所以不需要另设 ProviderId |
 | `LyricLine` | Start, End, Text, Translation?, Romanization?, Words | 一行歌词（秒）；译文/音译没有就是 null |
 | `LyricWord` | Start, End, Text | 逐字的一片；Words 为空说明整行只对到行级 |
 | `OssNotice` | Name, Version, License, Url, Usage | 一条开源致谢 |
@@ -138,9 +186,24 @@ HTTP 下载本身也是插件自己的事（宿主不代下载），带自己的
 
 **注意坑**：record 主构造 9 个参数，带 `Choices` 又要分组时 `Group` 必须紧跟数组（第 7 位），多塞一个 null 会把 `Group` 顶成 null，抽屉被切断。
 
+### 敏感设置
+
+Cookie、Token、API Key、Session、登录凭据都算敏感数据。契约要求：
+
+1. **别混进普通展示设置**。扫码登录的凭据走 `ILoginPlugin` 的 `Credential`，存到你自己的设置键里就行（B站插件的做法）；不要让凭据出现在 `Label`/`Description` 这类会被直接展示的字段里。
+2. **宿主现状如实说明**：设置值按字符串明文存在用户本机的 `settings.json`，宿主目前不提供加密存储。放本机登录凭据是可接受的（和浏览器一个级别），但你要知道这个水位。
+3. **不进日志**：凭据、Token、带凭据参数的完整 URL 不出现在 `context.Log`、异常消息和任何诊断输出里。
+4. **别假设凭据永久有效**。失效就引导用户重新登录（走你自己的 `ILoginPlugin`），把失效当正常流程处理，不要当成异常炸给用户。
+
 ## 六、预留扩展点
 
-**加新能力的规矩**：新增一个能力接口 = 加**可选**接口，不牵动契约版本，老插件照样装；改已有接口签名/删成员 = 契约版本加一（`src/Directory.Build.props` 单一来源），全部插件重编。
+**加新能力的规矩**：新增一个能力接口 = 加**可选**接口，不牵动契约版本，老插件照样装；给已有接口加**带默认实现**的成员（如基座的 `Shutdown`）也是非破坏性变更，老插件不用重编；改已有接口签名、删成员、加抽象成员（逼所有人实现）= 契约版本加一（`src/Directory.Build.props` 单一来源），全部插件重编。
+
+**兼容性规则**：
+
+1. 插件声明依赖的契约版本写在程序集上（SDK build targets 自动注入），宿主声明自己支持的版本，两边对不上在实例化前直接拒载——老宿主不会加载新契约插件，新宿主加载老契约插件按老契约对待。
+2. 能力接口是可选的：宿主用类型检测（`is IVideoSourcePlugin`）逐个探测，检测不到就当这个插件没有该能力。**插件侧同理**：不要假设宿主一定会调你的某个能力方法，也不要假设其他插件存在。
+3. 非破坏性扩展（加可选接口、加默认实现成员）不升版本；宿主对老插件永远保持这些行为不变。
 
 当前预留的能力位（接口已在契约里、宿主已接线，随时可以新写插件占上）：
 
@@ -152,3 +215,140 @@ HTTP 下载本身也是插件自己的事（宿主不代下载），带自己的
 - **登录态复用**：`IPluginContext` 暂无跨插件凭据共享；需要登录的插件各自实现 `ILoginPlugin`
 
 **硬边界**（不是预留，是禁止）：摸宿主内部对象、自由写文件系统、注入界面控件、常驻后台、抢 Id。详见 sdk/README.md「插件不允许干什么」。
+
+**边界要说透的一句**：插件以 DLL 方式跑在主程序进程里，API 契约是规矩不是隔离——上面这些"禁止"约束的是遵守契约的插件，挡不住越界的代码。宿主用 MD5 白名单 + 信任登记保证装进来的包没被改过，这是目前唯一的安全边界，没有进程隔离和沙箱。
+
+## 七、示例
+
+全部示例对齐本文档的真实 API，可直接抄作骨架。完整能跑的工程参考仓库里的官方插件（歌词、B站、频谱）。
+
+### 1. 插件骨架：初始化 + 设置声明
+
+```csharp
+public sealed class MyPlugin : IRadioPlugin
+{
+    private IPluginContext? _context;
+
+    public string Id => "my-plugin";
+    public string Name => "我的插件";
+    public string Description => "一句话说明";
+    public string Version => "1.0.0";
+
+    // 声明设置项，宿主设置页自动画控件；Group 把相邻同名组收进一个抽屉
+    public IReadOnlyList<PluginSetting> Settings =
+    [
+        new("enabled", "启用", "总开关", PluginSettingType.Flag, "false"),
+        new("mode", "模式", "换个玩法", PluginSettingType.Choice, "fast",
+            new[] { "fast", "pretty" }, "外观", null, null),
+        new("color", "颜色", "选了自定义才出现", PluginSettingType.Color, "#7DD3FC",
+            null, "外观", null, "mode=pretty"),
+    ];
+
+    public void Initialize(IPluginContext context) => _context = context;
+}
+```
+
+`ShowWhen` 的格式是 `"key=值"`：本例只有模式选 `pretty` 时颜色项才出现。
+
+### 2. 歌词源：找词、提交、响应取消
+
+```csharp
+public sealed class MyLyricsPlugin : IRadioPlugin, ILyricsPlugin
+{
+    public async Task<bool> OnTrackChangedAsync(LyricRequest request, ILyricsSink sink,
+        CancellationToken cancellationToken)
+    {
+        // 取消令牌一路传给网络层，切歌时宿主会取消它，别让它空转
+        var response = await _http.GetAsync(BuildQuery(request), cancellationToken);
+        var lines = Parse(response, cancellationToken);
+
+        if (lines.Count == 0) return false;   // 没找到就说没找到，别硬凑
+
+        // 只往本次调用传进来的 sink 提交；切歌后宿主会按序号丢弃过期提交
+        sink.Submit(new LyricDocument(lines, "我的歌词源"));
+        return true;
+    }
+}
+
+// LyricDocument 的行按时间排好；整行歌词 Words 给空数组
+var line = new LyricLine(startSeconds, endSeconds, "一行歌词", Translation: null,
+    Romanization: null, Words: []);
+```
+
+要点：返回 `true` 只表示交了，宿主可能因为切歌丢弃它；收到取消别再提交旧请求的结果。
+
+### 3. 下载：交付、清理、不覆盖
+
+```csharp
+public async Task<DownloadedVideo> DownloadAsync(SourceVideo video, string targetDirectory,
+    IProgress<double>? progress, CancellationToken cancellationToken)
+{
+    var path = Path.Combine(targetDirectory, $"{video.Id}.mp4");
+    var temp = path + ".part";
+
+    try
+    {
+        // 分段下载到临时文件，进度按 0~1 报；取消令牌传进读流
+        await DownloadToFile(temp, video, progress, cancellationToken);
+        File.Move(temp, path);   // 下载完整才改名落地
+    }
+    catch (OperationCanceledException)
+    {
+        Cleanup(temp);           // 取消：删半成品，原样抛给宿主，宿主显示"已取消"
+        throw;
+    }
+    catch
+    {
+        Cleanup(temp);           // 失败：清理现场再抛，消息会展示给用户
+        throw;
+    }
+
+    if (!File.Exists(path)) throw new PluginException("下载完成但文件不见了");  // 防御性一击
+    return new DownloadedVideo(path, "1080P");
+}
+
+// 目标目录已有同名文件时别覆盖：换个名字
+while (File.Exists(path)) path = Path.Combine(targetDirectory, $"{video.Id}-{++n}.mp4");
+```
+
+### 4. 生命周期收尾：Shutdown 幂等
+
+```csharp
+public sealed class MyPanelPlugin : IRadioPlugin, IDesktopPanelPlugin
+{
+    private IPluginContext? _context;
+    private MyWindow? _window;
+
+    public void RefreshPanel()
+    {
+        var enabled = _context!.GetSetting("enabled") == "true";
+        if (enabled && _window is null) { _window = new MyWindow(); _window.Show(); }
+        else if (!enabled && _window is not null) { _window.Close(); _window = null; }
+    }
+
+    // 宿主卸载/重载前调一次：关窗口、停后台任务、放手里的引用
+    // 可能被调多次，关过的窗口再 Close 不会有事，天然幂等
+    public void Shutdown()
+    {
+        _window?.Close();
+        _window = null;
+        _context = null;   // 别让宿主对象被你攥着不放，上下文回收要靠这个
+    }
+}
+```
+
+禁用插件不用等 `Shutdown`：用户关开关后宿主再调的 `RefreshPanel` 就是收走窗口的信号。
+
+### 5. 用上下文：读设置、写日志
+
+```csharp
+public void RefreshPanel()
+{
+    var accent = _context!.GetThemeAccent();          // 主程序强调色，"#7DD3FC" 这样的 hex
+    var cover = _context.GetCoverImage();             // 当前封面字节，没在播是 null
+    var mode = _context.GetSetting("mode");           // 读自己的设置，没配过返回默认值
+
+    _context.Log($"面板按 {mode} 摆好了");             // 走宿主日志，带插件 Id 前缀
+    _context.SetSetting("mode", "pretty");            // 面板上的入口改设置用，写完宿主会喊你重摆
+}
+```

@@ -71,12 +71,12 @@
       "name": "桌面频谱",
       "description": "在桌面上摆一条实时频谱，抓系统正在放的声音，样式参数都能调。",
       "author": "Dimensional Radio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "kind": "plugin",
       "license": "MIT",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.Spectrum.dll",
-      "fileMd5": "27aba4558306c3fd6a282b36e8c35b14",
+      "fileMd5": "eaa5f503f80998736e234d97222588a5",
       "deps": [
         { "file": "Microsoft.Windows.SDK.NET.dll", "md5": "a00b91c2e00b89e387705af95b72bd6e" },
         { "file": "WinRT.Runtime.dll", "md5": "edb1f8d15fe41838cd449141187ae032" },
@@ -85,9 +85,9 @@
         { "file": "System.Numerics.Tensors.dll", "md5": "cde360ab74afb9b6d539040f66549e0c" }
       ],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/spectrum-plugin.zip",
-      "md5": "613126338bff2636ee5e4a17297b079a",
-      "size": 7077958,
-      "notes": "1.0.0：首个发布版本。柱状/线状频谱，颜色五来源（默认、系统强调色、封面主色、程序配色、自定义调色板），可锁定防误拖。"
+      "md5": "315653c6f1f961d04a30f838dc484b78",
+      "size": 7078005,
+      "notes": "1.0.1：适配宿主卸载收尾（Shutdown），卸载频谱时立即关窗口释放文件。"
     },
     {
       "id": "mpv",

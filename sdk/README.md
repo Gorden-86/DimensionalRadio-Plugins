@@ -41,8 +41,9 @@
 - **分发许可也是自动注入**：程序集默认带 `PluginLicense = MIT`，csproj 里写
   `<PluginLicense>Apache-2.0</PluginLicense>` 即可改成别的；它显示在插件中心卡片和开源许可窗口。
   仓库清单的 `license` 字段必须跟它一致。
-- 给接口改签名、删成员 = 契约版本加一，同时升 SDK 包版本；旧插件被拒载，作者跟进升级。
+- 给接口改签名、删成员、加**抽象**成员（逼所有人实现）= 契约版本加一，同时升 SDK 包版本；旧插件被拒载，作者跟进升级。
 - 加**可选**能力接口（像 `IVideoPanelPlugin` 那样单独一个接口）不用动契约版本，老插件照样装。
+- 给已有接口加**带默认实现**的成员（像基座的 `Shutdown`）也不用动契约版本：老插件没实现它就走默认空实现，二进制兼容，不用重编。
 
 ## 能力接口一览
 
@@ -113,7 +114,7 @@ public sealed class MyLyricsPlugin : ILyricsPlugin
 - **拿播放上下文**：`IPluginContext.GetCoverImage()` 拿当前封面字节、`GetThemeAccent()` 拿程序强调色。
 - **写日志**：`IPluginContext.Log(message)`，落在主程序日志里，带插件 Id 前缀。
 
-生命周期就三步：加载（MD5 + 契约声明都过关）→ `Initialize(context)` 调一次 → 之后宿主按接口按需调方法。卸载/更新时整个加载上下文被回收，不存在后台常驻。
+生命周期四步：加载（MD5 + 契约声明都过关）→ `Initialize(context)` 调一次 → 之后宿主按接口按需调方法 → 卸载/更新前 `Shutdown()` 调一次，然后整个加载上下文被回收。`Shutdown` 带默认空实现，没有要清理的资源可以不实现；实现了就把窗口、计时器、后台任务收干净，写幂等。禁用桌面面板插件走的是 `RefreshPanel`（开关关掉后再调的那次就是收走窗口的信号），宿主退出不保证调 `Shutdown`，别拿它当存盘时机。
 
 ## 插件不允许干什么
 
