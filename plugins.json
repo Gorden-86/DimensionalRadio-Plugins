@@ -99,12 +99,12 @@
       "license": "MIT",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.NixieClock.dll",
-      "fileMd5": "e2c0eb0b824631bb7b650e00ab26a209",
+      "fileMd5": "e97565367f61f7869e2fe2d39d5b944e",
       "deps": [],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
-      "md5": "51389b0587c2b4b1a1ddc8cdca254e15",
-      "size": 603281,
-      "notes": "1.1.0：新增隐藏彩蛋「世界线变动率探测器」（命运石之门），窗口右键开启；隐藏英文字体 BONX（西梅时钟同款）。"
+      "md5": "8f102f73f8d27227f76d59a65afe56b2",
+      "size": 603585,
+      "notes": "1.1.0：新增隐藏彩蛋「世界线变动率探测器」（命运石之门），双击窗口进出，右键彩蛋菜单；隐藏英文字体 BONX（西梅时钟同款）。"
     },
     {
       "id": "mpv",
