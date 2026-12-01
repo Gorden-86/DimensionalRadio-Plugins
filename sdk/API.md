@@ -14,19 +14,19 @@
 | `Version` | `string` | 插件版本，跟程序集版本和清单 `version` 对齐 |
 | `Settings` | `IReadOnlyList<PluginSetting>` | 设置项声明，空数组表示不需要配置 |
 | `Initialize(IPluginContext context)` | `void` | 加载完成后宿主调一次，在这里拿上下文、初始化自己 |
-| `Shutdown()` | `void` | 卸载、重载之前宿主调一次，收尾用。带默认空实现，没有要清理的资源可以不实现 |
+| `Shutdown()` | `void` | 卸载、重载流程中宿主调用，收尾用。带默认空实现，没有要清理的资源可以不实现 |
 
 ### 生命周期契约
 
-完整路径：加载（MD5 + 契约声明过关）→ `Initialize` 调一次 → 宿主按能力接口按需调方法 → 卸载/更新前 `Shutdown` 调一次 → 整个加载上下文被回收。
+完整路径：加载（MD5 + 契约声明过关）→ `Initialize` 调一次 → 宿主按能力接口按需调方法 → 卸载/更新的收尾流程中 `Shutdown` 被调用 → 整个加载上下文被回收。
 
 插件必须遵守的边界：
 
 1. **不要假设自己和主程序同寿**。插件可能在任何一次卸载、更新、禁用中结束生命周期，宿主随时可能不再调用你的任何方法。
 2. **生命周期结束后不得继续向宿主提交结果**。歌词提交、下载结果、日志都会被宿主拒绝或丢弃；别把"提交成功"写进自己的状态假设。
-3. **`Shutdown` 里收干净**：关掉自己开的窗口、停掉计时器和后台任务、解掉事件订阅、放开持有的宿主对象引用。`Shutdown` 可能被调多次，实现必须幂等（频谱插件的实现就是关窗口 + 置空引用，可参考示例）。
+3. **`Shutdown` 里收干净**：关掉自己开的窗口、停掉计时器和后台任务、解掉事件订阅、放开持有的宿主对象引用。宿主在正常卸载、重载流程中调用它；插件不得依赖它只被调用一次，必须保证重复调用不会出错（频谱插件的实现就是关窗口 + 置空引用，天然幂等，可参考示例）。主程序退出时不保证调用 `Shutdown`。
 4. **桌面面板插件的禁用路径是 `RefreshPanel`**：用户在设置页关掉插件开关后宿主会再调一次 `RefreshPanel`，插件读到关闭状态就该把桌面窗口收走——这是禁用场景的收尾时机，`Shutdown` 覆盖的是卸载场景。
-5. **宿主退出不保证调用 `Shutdown`**：主程序退出是直接结束进程，别拿 `Shutdown` 当存盘时机；需要持久化的状态在 `SetSetting` 写回时就已经落盘了。
+5. **别拿 `Shutdown` 当存盘时机**：需要持久化的状态在 `SetSetting` 写回时就已经落盘了，收尾阶段不存在"最后一次保存"的保证。
 6. **资源释放尽早在 `Shutdown` 做，不靠终结器**。加载上下文回收依赖没有存活引用，窗口没关、任务没停都会导致插件 DLL 被占用、卸载延迟到下次启动。
 
 自动注入、不用手写的声明（SDK build targets 打到程序集上）：
@@ -77,7 +77,7 @@ ASS 的 `\k` 逐字标签映射成 `LyricWord` 就能吃到逐字扫描；SRT �
 
 1. 插件把文件写进这个目录，文件名和格式插件自己定（比如按清晰度命名 mp4）；
 2. 返回的 `DownloadedVideo.Path` 必须是实际落盘文件的完整路径，宿主拿它建场景；
-3. 这是插件**唯一**允许写的位置 —— 写别处属于沙盒违规。文件落地后归宿主管：登记进曲库、统一清理孤儿文件，插件不用管后续。
+3. 这是插件**唯一**允许写的位置，写别处违反 API 规范。要说透：这是契约约束，不是操作系统沙箱——插件代码实际拥有更广的文件访问能力，越界写入宿主目前的防线只有信任登记和你的自觉。文件落地后归宿主管：登记进曲库、统一清理孤儿文件，插件不用管后续。
 
 **交付契约**（宿主会按这些约定验收你的返回值）：
 
@@ -127,7 +127,7 @@ HTTP 下载本身也是插件自己的事（宿主不代下载），带自己的
 
 ## 三、宿主给你的能力：IPluginContext
 
-`Initialize` 时拿到，插件和宿主的全部通道，别的东西都摸不到。
+`Initialize` 时由宿主提供。它是插件与宿主之间**公开的 API 通道**：插件应通过它访问宿主提供的功能，不应依赖宿主内部实现或未公开接口。
 
 | 方法 | 签名 | 说明 |
 |---|---|---|
@@ -216,7 +216,7 @@ Cookie、Token、API Key、Session、登录凭据都算敏感数据。契约要�
 
 **硬边界**（不是预留，是禁止）：摸宿主内部对象、自由写文件系统、注入界面控件、常驻后台、抢 Id。详见 sdk/README.md「插件不允许干什么」。
 
-**边界要说透的一句**：插件以 DLL 方式跑在主程序进程里，API 契约是规矩不是隔离——上面这些"禁止"约束的是遵守契约的插件，挡不住越界的代码。宿主用 MD5 白名单 + 信任登记保证装进来的包没被改过，这是目前唯一的安全边界，没有进程隔离和沙箱。
+**边界要说透的一句**：插件以 DLL 方式跑在主程序进程里，API 契约只能约束遵守规范的插件，无法限制恶意插件访问进程权限范围内的资源。宿主通过 MD5 校验和信任登记检查插件包的完整性与用户信任状态——这属于**加载前的信任检查机制，不是运行时安全隔离**：校验对不上能拦住被篡改的包，但拦不住一个用户主动信任的恶意插件做它权限内的事。当前没有进程隔离和沙箱。
 
 ## 七、示例
 
@@ -283,14 +283,26 @@ var line = new LyricLine(startSeconds, endSeconds, "一行歌词", Translation: 
 public async Task<DownloadedVideo> DownloadAsync(SourceVideo video, string targetDirectory,
     IProgress<double>? progress, CancellationToken cancellationToken)
 {
-    var path = Path.Combine(targetDirectory, $"{video.Id}.mp4");
+    // 开工前就挑一个不冲突的最终文件名，别等下载完才发现要覆盖别人的文件
+    var path = UniquePath(Path.Combine(targetDirectory, $"{video.Id}.mp4"));
     var temp = path + ".part";
 
     try
     {
         // 分段下载到临时文件，进度按 0~1 报；取消令牌传进读流
         await DownloadToFile(temp, video, progress, cancellationToken);
-        File.Move(temp, path);   // 下载完整才改名落地
+
+        // 落地用不覆盖的 Move：万一挑名到落地之间目录里冒出了同名文件
+        //（用户手动放的、并发的另一趟下载），Move 抛 IOException，重新挑名再试
+        try
+        {
+            File.Move(temp, path);
+        }
+        catch (IOException)
+        {
+            path = UniquePath(path);
+            File.Move(temp, path);
+        }
     }
     catch (OperationCanceledException)
     {
@@ -299,16 +311,24 @@ public async Task<DownloadedVideo> DownloadAsync(SourceVideo video, string targe
     }
     catch
     {
-        Cleanup(temp);           // 失败：清理现场再抛，消息会展示给用户
+        Cleanup(temp);           // 失败（含重挑名仍冲突）：清理现场再抛，消息展示给用户
         throw;
     }
 
-    if (!File.Exists(path)) throw new PluginException("下载完成但文件不见了");  // 防御性一击
     return new DownloadedVideo(path, "1080P");
 }
 
-// 目标目录已有同名文件时别覆盖：换个名字
-while (File.Exists(path)) path = Path.Combine(targetDirectory, $"{video.Id}-{++n}.mp4");
+// 往后加序号挑一个不存在的名字。File.Exists 和真正写入之间仍有竞态窗口，
+// 所以最终落地靠不覆盖 Move 兜底，这里只负责尽量少走 IOException 分支
+static string UniquePath(string path)
+{
+    var candidate = path;
+    for (var n = 1; File.Exists(candidate); n++)
+        candidate = Path.Combine(
+            Path.GetDirectoryName(path)!,
+            $"{Path.GetFileNameWithoutExtension(path)}-{n}{Path.GetExtension(path)}");
+    return candidate;
+}
 ```
 
 ### 4. 生命周期收尾：Shutdown 幂等
