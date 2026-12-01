@@ -92,19 +92,19 @@
     {
       "id": "nixie-clock",
       "name": "辉光管时钟",
-      "description": "桌面上的辉光管时钟，丝绕数字配琥珀辉光，复古电子仪器风。",
+      "description": "桌面上的辉光管时钟，真辉光管照片贴图，命运石之门同款复古感。",
       "author": "Dimensional Radio",
       "version": "1.0.0",
       "kind": "plugin",
       "license": "MIT",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.NixieClock.dll",
-      "fileMd5": "623194492664fbc955dfbccd13545f7e",
+      "fileMd5": "ee637b069352420ad786355510b9164c",
       "deps": [],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
-      "md5": "072f19786c86550debfeda3cc2b85219",
-      "size": 16435,
-      "notes": "1.0.0：首个发布版本。24/12 小时制、四种辉光颜色、三档强度和尺寸，可置顶可拖动。"
+      "md5": "0cfebb1531d44e0b31f49041bc8ddc20",
+      "size": 586843,
+      "notes": "1.0.0：改用真辉光管照片贴图（素材取自开源项目 Asterecho/Nixie，README 声明允许魔改），黑底键控成透明；插件代码 MIT，管子贴图的来源和授权在插件开源列表里展示。"
     },
     {
       "id": "mpv",
