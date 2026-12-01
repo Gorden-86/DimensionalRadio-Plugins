@@ -94,17 +94,17 @@
       "name": "辉光管时钟",
       "description": "桌面上的辉光管时钟，真辉光管照片贴图，命运石之门同款复古感。",
       "author": "Dimensional Radio",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "kind": "plugin",
       "license": "MIT",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.NixieClock.dll",
-      "fileMd5": "e944aaea90fcb526dc3157d07ef57fc7",
+      "fileMd5": "e2c0eb0b824631bb7b650e00ab26a209",
       "deps": [],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
-      "md5": "836de365d9bed9e8117afe8e104b09b4",
-      "size": 588580,
-      "notes": "1.0.0：改用真辉光管照片贴图（素材取自开源项目 Asterecho/Nixie，README 声明允许魔改），黑底键控成透明；插件代码 MIT，管子贴图的来源和授权在插件开源列表里展示。"
+      "md5": "51389b0587c2b4b1a1ddc8cdca254e15",
+      "size": 603281,
+      "notes": "1.1.0：新增隐藏彩蛋「世界线变动率探测器」（命运石之门），窗口右键开启；隐藏英文字体 BONX（西梅时钟同款）。"
     },
     {
       "id": "mpv",
