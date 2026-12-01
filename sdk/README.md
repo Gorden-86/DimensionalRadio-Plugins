@@ -4,6 +4,7 @@
 
 - SDK 包：本目录的 `DimensionalRadio.Plugin.Abstractions.1.3.0.nupkg`
 - 契约版本：1（契约号和包版本是两回事：契约是协议，包是工具；契约改了包就升一位）
+- 接口逐条参考（成员签名、触发时机、数据记录、预留扩展点）：[API.md](API.md)
 
 ## 快速开始
 
