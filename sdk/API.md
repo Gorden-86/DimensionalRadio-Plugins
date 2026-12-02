@@ -117,6 +117,94 @@ HTTP 下载本身也是插件自己的事（宿主不代下载），带自己的
 
 插件自己读设置决定摆上桌面、收走还是按新参数重摆（桌面频谱就这么做的）。**禁用插件的收尾就发生在这里**：开关关掉后再调的 `RefreshPanel` 就是你收走窗口的信号，别等 `Shutdown`。
 
+### ILockablePanelPlugin —— 位置锁定纳入宿主统一管理（继承 IDesktopPanelPlugin，可选升级）
+
+| 成员 | 签名 | 说明 |
+|---|---|---|
+| `ManagedWindows` | `IReadOnlyList<IManagedPanelWindow>` | 当前摆上桌面的可管理窗口；面板收起时返回空数组，不能返回 null |
+
+实现它之后，面板窗口进宿主的**窗口注册表**：锁定状态、位置尺寸随时可查（宿主实时读自窗口实例，不存副本）；面板上点锁（写 `locked` 设置键）宿主自动收到通报；主程序的「锁定全部挂件 / 解锁全部挂件」（托盘菜单）逐窗下发到 `IManagedPanelWindow.SetLocked`。没实现的面板照常自管，宿主跳过它们。
+
+### IManagedPanelWindow —— 纳管的窗口登记卡
+
+| 成员 | 签名 | 说明 |
+|---|---|---|
+| `Title` | `string` | 窗口显示名，注册表里给人看。Window 子类直接复用 `Window.Title`，不用另写 |
+| `Locked` | `bool` | 当前是否锁定，实时返回（别缓存旧值） |
+| `Bounds` | `PanelBounds` | 落点与大小（屏幕坐标 DIP）。`record PanelBounds(double X, double Y, double Width, double Height)` |
+| `SetLocked` | `void (bool locked)` | 宿主下发锁定/解锁。实现就是写回 locked 设置键——状态通报、落盘、重摆全在宿主设置链上自动完成 |
+
+窗口侧实现只要几行：
+
+```csharp
+// 窗口类声明：class MyPanelWindow : Window, IManagedPanelWindow
+public bool Locked => _applied.Locked;
+public PanelBounds Bounds => new(Left, Top, Width, Height);
+public void SetLocked(bool locked) => _writeSetting("locked", locked ? "true" : "false");
+```
+
+插件侧把窗口交出去（收起时返回空数组）：
+
+```csharp
+public sealed class MyPanelPlugin : IDesktopPanelPlugin, ILockablePanelPlugin
+{
+    private MyPanelWindow? _window;
+
+    public IReadOnlyList<IManagedPanelWindow> ManagedWindows => _window is null ? [] : [_window];
+}
+```
+
+### 锁钮通用推荐实现（桌面挂件都适用）
+
+面板窗口只要能拖，就该有一把锁。以下交互是频谱、辉光管时钟在用的同款，新面板直接照抄：
+
+1. **锁钮**：34×34 圆钮（`CornerRadius 17`）浮在窗口顶部的独立钮行（行高 42，钮不压内容），Segoe MDL2 Assets 图标：锁定 `\uE785`、未锁 `\uE72E`。
+2. **显隐只归窗口 hover 管**：窗口 `MouseEnter` → `Opacity = 1`，`MouseLeave` → `Opacity = 0`。锁定状态**不要**半透明常驻——鼠标不在面板上就该完全隐藏。锁钮自己的 MouseEnter/Leave 别掺和透明度，否则鼠标在面板里移进移出锁钮会闪烁。
+3. **ApplyConfig 别拍灭悬停中的钮**：写 `_lockButton.Opacity = IsMouseOver ? 1 : 0;`。
+4. **锁定语义 = 死面板**：拖动 return、右键菜单不弹、双击这类面板交互全部停掉；解锁靠悬停出现的锁钮。
+5. **点击锁钮**：`args.Handled = true` 截住冒泡（不然点锁会触发拖动），然后写反 locked 的值。
+6. **状态存设置键**：`locked`（Flag，默认 false）。走设置链的好处：宿主自动收到通报（窗口注册表跟着更新）、落盘跨重启、设置页可见。
+
+```csharp
+private readonly TextBlock _lockIcon = new()
+{
+    FontFamily = new FontFamily("Segoe MDL2 Assets"),
+    FontSize = 14,
+    Foreground = Brushes.White,
+    HorizontalAlignment = HorizontalAlignment.Center,
+    VerticalAlignment = VerticalAlignment.Center,
+    TextAlignment = TextAlignment.Center
+};
+private readonly Border _lockButton;
+
+// 构造器里：
+_lockButton = new Border
+{
+    Width = 34,
+    Height = 34,
+    CornerRadius = new CornerRadius(17),
+    Background = new SolidColorBrush(Color.FromArgb(0xBE, 0x20, 0x20, 0x24)),
+    BorderBrush = new SolidColorBrush(Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF)),
+    BorderThickness = new Thickness(1),
+    Child = _lockIcon,
+    Cursor = Cursors.Hand,
+    Opacity = 0
+};
+_lockButton.MouseLeftButtonDown += (_, args) =>
+{
+    args.Handled = true;   // 截住冒泡，别触发拖动
+    _writeSetting("locked", _applied.Locked ? "false" : "true");
+};
+
+// 窗口级悬停显隐：
+MouseEnter += (_, _) => _lockButton.Opacity = 1;
+MouseLeave += (_, _) => _lockButton.Opacity = 0;
+
+// ApplyConfig 里换图标，不拍灭悬停中的钮：
+_lockIcon.Text = config.Locked ? "\uE785" : "\uE72E";
+_lockButton.Opacity = IsMouseOver ? 1 : 0;
+```
+
 ### IOpenSourcePlugin —— 开源声明
 
 | 成员 | 签名 | 触发时机 |
@@ -212,6 +300,7 @@ Cookie、Token、API Key、Session、登录凭据都算敏感数据。契约要�
 - **字幕导入**：`ILyricsImporter` —— 声明扩展名就自动路由文件
 - **扫码登录**：`ILoginPlugin` —— 需要登录态的插件（B站在用）
 - **桌面面板**：`IDesktopPanelPlugin` —— 频谱、氛围灯等常驻装饰窗
+- **位置锁定与窗口注册**：`ILockablePanelPlugin` —— 面板窗口进宿主窗口注册表，支持全体锁定下发（频谱、辉光管时钟在用）
 - **登录态复用**：`IPluginContext` 暂无跨插件凭据共享；需要登录的插件各自实现 `ILoginPlugin`
 
 **硬边界**（不是预留，是禁止）：摸宿主内部对象、自由写文件系统、注入界面控件、常驻后台、抢 Id。详见 sdk/README.md「插件不允许干什么」。
