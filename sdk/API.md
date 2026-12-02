@@ -263,7 +263,7 @@ _chrome.ResizeBorderThickness = config.Locked ? new Thickness(0) : new Thickness
 
 | 记录 | 字段 | 用在哪 |
 |---|---|---|
-| `PluginSetting` | Key, Label, Description, Type, DefaultValue, Choices?, Group?, GroupHint?, ShowWhen? | 设置项声明（见下节） |
+| `PluginSetting` | Key, Label, Description, Type, DefaultValue, Choices?, Group?, GroupHint?, ShowWhen?, Category | 设置项声明（见下节） |
 | `SourceVideo` | Id, Title, Author, CoverUrl?, Duration | 视频搜索结果 |
 | `SourcePart` | Id, Page, Title, Duration | 一集；单集视频也有一条，Id 是这集的身份 |
 | `DownloadedVideo` | Path, Quality | 下载结果，宿主拿 Path 建场景 |
@@ -290,8 +290,11 @@ _chrome.ResizeBorderThickness = config.Locked ? new Thickness(0) : new Thickness
 | `Group` | 填了就把相邻同名组收进一个可折叠抽屉 |
 | `GroupHint` | 抽屉底部那行说明 |
 | `ShowWhen` | 条件显示：`"key=值"` —— 同插件那个设置项的当前值相等时才出现（"选了自定义才亮出调色板"） |
+| `Category` | 类别：`Normal`（默认）走常规分组；`Developer` 归宿主统一收进「开发者选项」抽屉 |
 
-**注意坑**：record 主构造 9 个参数，带 `Choices` 又要分组时 `Group` 必须紧跟数组（第 7 位），多塞一个 null 会把 `Group` 顶成 null，抽屉被切断。
+**开发者选项**：调试开关、日志开关、排查工具这类不该和日常设置混在一页的项，声明 `Category: PluginSettingCategory.Developer`。宿主把它们收进插件区块最末尾的「开发者选项」抽屉（默认折叠，说明文案宿主定），`Group` 对它们不生效。插件不声明，用户就看不到这一段——每个插件的开发者选项随插件自身存在与消失。
+
+**注意坑**：record 主构造 10 个参数，带 `Choices` 又要分组时 `Group` 必须紧跟数组（第 7 位），多塞一个 null 会把 `Group` 顶成 null，抽屉被切断。
 
 ### 敏感设置
 
