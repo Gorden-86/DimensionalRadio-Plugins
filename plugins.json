@@ -76,7 +76,7 @@
       "license": "MIT",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.Spectrum.dll",
-      "fileMd5": "eaa5f503f80998736e234d97222588a5",
+      "fileMd5": "ed22e7232076f49fce0468c0cd61510c",
       "deps": [
         { "file": "Microsoft.Windows.SDK.NET.dll", "md5": "a00b91c2e00b89e387705af95b72bd6e" },
         { "file": "WinRT.Runtime.dll", "md5": "edb1f8d15fe41838cd449141187ae032" },
@@ -85,8 +85,8 @@
         { "file": "System.Numerics.Tensors.dll", "md5": "cde360ab74afb9b6d539040f66549e0c" }
       ],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/spectrum-plugin.zip",
-      "md5": "315653c6f1f961d04a30f838dc484b78",
-      "size": 7078005,
+      "md5": "b166b29952cec9ebd3e3c4406344f106",
+      "size": 7077957,
       "notes": "1.0.1：适配宿主卸载收尾（Shutdown），卸载频谱时立即关窗口释放文件。"
     },
     {
@@ -99,11 +99,11 @@
       "license": "MIT",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.NixieClock.dll",
-      "fileMd5": "c83ef3e1b7cef6788124c2034aec8128",
+      "fileMd5": "a0be46b8ae5e364c5a3829ddef592c60",
       "deps": [],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
-      "md5": "a8f7d044e1a24be7903e15ad17897fc0",
-      "size": 784079,
+      "md5": "2d34f58cf6e911e56e7af2725e88dcec",
+      "size": 784757,
       "notes": "1.1.0：新增隐藏彩蛋「世界线变动率探测器」（命运石之门），双击窗口进出，双击/设置页开关皆可；几率后门在主程序开发者选项；隐藏英文字体 BONX（西梅时钟同款）；彩蛋菜单加仪器音效（默认/铃羽/嘟嘟噜，点击即切换试播）与世界线到达记录 LOG。"
     },
     {
