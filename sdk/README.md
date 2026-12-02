@@ -2,7 +2,7 @@
 
 次元电台的插件 = 一个实现 `IRadioPlugin` 能力接口的 .NET 类库。引用这个 SDK 包，写完打包成 zip，就能被主程序加载。
 
-- SDK 包：本目录的 `DimensionalRadio.Plugin.Abstractions.1.3.2.nupkg`
+- SDK 包：本目录的 `DimensionalRadio.Plugin.Abstractions.1.3.3.nupkg`
 - 契约版本：1（契约号和包版本是两回事：契约是协议，包是工具；契约改了包就升一位）
 - 接口逐条参考（成员签名、触发时机、数据记录、预留扩展点）：[API.md](API.md)
 
@@ -21,7 +21,7 @@
        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
      </PropertyGroup>
      <ItemGroup>
-       <PackageReference Include="DimensionalRadio.Plugin.Abstractions" Version="1.3.2" />
+       <PackageReference Include="DimensionalRadio.Plugin.Abstractions" Version="1.3.3" />
      </ItemGroup>
    </Project>
    ```
