@@ -292,7 +292,7 @@ _chrome.ResizeBorderThickness = config.Locked ? new Thickness(0) : new Thickness
 | `ShowWhen` | 条件显示：`"key=值"` —— 同插件那个设置项的当前值相等时才出现（"选了自定义才亮出调色板"） |
 | `Category` | 类别：`Normal`（默认）走常规分组；`Developer` 归宿主统一收进「开发者选项」抽屉 |
 
-**开发者选项**：调试开关、日志开关、排查工具这类不该和日常设置混在一页的项，声明 `Category: PluginSettingCategory.Developer`。宿主把它们收进插件区块最末尾的「开发者选项」抽屉（默认折叠，说明文案宿主定），`Group` 对它们不生效。插件不声明，用户就看不到这一段——每个插件的开发者选项随插件自身存在与消失。
+**开发者选项**：调试开关、日志开关、排查工具这类不该和日常设置混在一页的项，声明 `Category: PluginSettingCategory.Developer`。宿主**不把它们渲染进插件设置页**，而是收进开发者选项小窗（关于页连点五次开发者名字进入），跟宿主自己的全局开发开关摆在一起。插件卸载或没装，它的开发者选项就跟着消失——这段 UI 不用插件自己画，复用宿主小窗的标准行布局。
 
 **注意坑**：record 主构造 10 个参数，带 `Choices` 又要分组时 `Group` 必须紧跟数组（第 7 位），多塞一个 null 会把 `Group` 顶成 null，抽屉被切断。
 
