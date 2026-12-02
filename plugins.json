@@ -44,12 +44,12 @@
       "name": "在线歌词",
       "description": "按歌名和歌手找歌词，支持网易云、QQ 音乐、酷狗和 LRCLIB。",
       "author": "Dimensional Radio",
-      "version": "1.3.3",
+      "version": "1.3.4",
       "kind": "lyrics",
       "license": "MIT",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.Lyrics.dll",
-      "fileMd5": "c48ca5b8279f9a21bbc203c7bd1559df",
+      "fileMd5": "c3c5dc7cc2bb1c7605c83e2d6ef64d45",
       "deps": [
         { "file": "Lyricify.Lyrics.Helper.dll", "md5": "cfe04e0b3ce3f546bdbd2265423f6418" },
         { "file": "OpenccNetLib.dll", "md5": "1325aa7cae97ab7acae549ce34edaca1" },
@@ -62,9 +62,9 @@
         { "file": "WinRT.Runtime.dll", "md5": "edb1f8d15fe41838cd449141187ae032" }
       ],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyrics-plugin.zip",
-      "md5": "ca6e3c1d0df13ccff61d0bb92f3589cd",
-      "size": 8127385,
-      "notes": "1.3.3：歌词来源多份都交，桌面歌词右键可切换来源。"
+      "md5": "ea6375f27a8e0406952f910a2fcf451c",
+      "size": 8128393,
+      "notes": "1.3.4：匹配打分剥译名括号、歌手拆括号变体，日文歌带译名标题搜不到的问题修复。"
     },
     {
       "id": "spectrum",
