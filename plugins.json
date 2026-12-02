@@ -72,12 +72,12 @@
       "name": "桌面频谱",
       "description": "在桌面上摆一条实时频谱，抓系统正在放的声音，样式参数都能调。",
       "author": "Dimensional Radio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "kind": "plugin",
       "license": "MIT",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.Spectrum.dll",
-      "fileMd5": "b41dfe2a5bcfc29fe5097e7a3628594c",
+      "fileMd5": "6d92c70598163e8b9672e029acfd3b6f",
       "deps": [
         { "file": "Microsoft.Windows.SDK.NET.dll", "md5": "a00b91c2e00b89e387705af95b72bd6e" },
         { "file": "WinRT.Runtime.dll", "md5": "edb1f8d15fe41838cd449141187ae032" },
@@ -86,9 +86,9 @@
         { "file": "System.Numerics.Tensors.dll", "md5": "cde360ab74afb9b6d539040f66549e0c" }
       ],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/spectrum-plugin.zip",
-      "md5": "5a7e60459245d27d56e2bdfd3862309b",
-      "size": 7079136,
-      "notes": "1.0.1：适配宿主卸载收尾（Shutdown），卸载频谱时立即关窗口释放文件。"
+      "md5": "a10e8477467b5a01c1bad9d34814b4df",
+      "size": 7079189,
+      "notes": "1.0.2：锁定补漏——锁了之后不再能拖边缩放窗口。"
     },
     {
       "id": "nixie-clock",

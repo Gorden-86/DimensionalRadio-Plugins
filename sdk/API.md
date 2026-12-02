@@ -156,12 +156,12 @@ public sealed class MyPanelPlugin : IDesktopPanelPlugin, ILockablePanelPlugin
 
 ### 锁钮通用推荐实现（桌面挂件都适用）
 
-面板窗口只要能拖，就该有一把锁。以下交互是频谱、辉光管时钟在用的同款，新面板直接照抄：
+桌面挂件类插件（桌面频谱、辉光管时钟这类贴桌面的面板 DLL）**一般都应提供锁定控件**，并实现 `ILockablePanelPlugin` 把窗口交给宿主注册表——托盘的「锁定全部挂件 / 解锁全部挂件」才罩得住，行为也和系统自带挂件一致。以下交互是频谱、辉光管时钟在用的同款，新面板直接照抄：
 
 1. **锁钮**：34×34 圆钮（`CornerRadius 17`）浮在窗口顶部的独立钮行（行高 42，钮不压内容），Segoe MDL2 Assets 图标：锁定 `\uE785`、未锁 `\uE72E`。
 2. **显隐只归窗口 hover 管**：窗口 `MouseEnter` → `Opacity = 1`，`MouseLeave` → `Opacity = 0`。锁定状态**不要**半透明常驻——鼠标不在面板上就该完全隐藏。锁钮自己的 MouseEnter/Leave 别掺和透明度，否则鼠标在面板里移进移出锁钮会闪烁。
 3. **ApplyConfig 别拍灭悬停中的钮**：写 `_lockButton.Opacity = IsMouseOver ? 1 : 0;`。
-4. **锁定语义 = 死面板**：拖动 return、右键菜单不弹、双击这类面板交互全部停掉；解锁靠悬停出现的锁钮。
+4. **锁定语义 = 死面板**：拖动 return、右键菜单不弹、双击这类面板交互全部停掉；解锁靠悬停出现的锁钮。**无边框窗还要把缩放一并锁死**：锁定时 `ResizeMode = NoResize` 且 `WindowChrome` 的 `ResizeBorderThickness` 清零，解锁恢复——缩放热区在 native 层的 WM_NCHITTEST 生效，WPF 鼠标事件拦不住，只挡事件的话锁定后照样能拖边缩放。也别做整窗穿透（`WS_EX_TRANSPARENT`）：穿透后鼠标够不到窗口，锁钮就点不了了。
 5. **点击锁钮**：`args.Handled = true` 截住冒泡（不然点锁会触发拖动），然后写反 locked 的值。
 6. **状态存设置键**：`locked`（Flag，默认 false）。走设置链的好处：宿主自动收到通报（窗口注册表跟着更新）、落盘跨重启、设置页可见。
 
@@ -203,6 +203,25 @@ MouseLeave += (_, _) => _lockButton.Opacity = 0;
 // ApplyConfig 里换图标，不拍灭悬停中的钮：
 _lockIcon.Text = config.Locked ? "\uE785" : "\uE72E";
 _lockButton.Opacity = IsMouseOver ? 1 : 0;
+```
+
+无边框窗的锁定双保险（构造器里建一次 chrome，`ApplyConfig` 里按锁定状态切换）：
+
+```csharp
+// 构造器里：无边框窗的缩放热区全靠 WindowChrome，实例存字段才有得切。
+_chrome = new WindowChrome
+{
+    CaptionHeight = 0,
+    ResizeBorderThickness = new Thickness(8),
+    GlassFrameThickness = new Thickness(0),
+    CornerRadius = new CornerRadius(0),
+    UseAeroCaptionButtons = false
+};
+WindowChrome.SetWindowChrome(this, _chrome);
+
+// ApplyConfig 里：两个都切，任一生效窗口就缩不动。
+ResizeMode = config.Locked ? ResizeMode.NoResize : ResizeMode.CanResize;
+_chrome.ResizeBorderThickness = config.Locked ? new Thickness(0) : new Thickness(8);
 ```
 
 ### IOpenSourcePlugin —— 开源声明
