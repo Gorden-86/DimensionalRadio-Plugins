@@ -11,7 +11,7 @@
       "license": "Apache-2.0",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.Bilibili.dll",
-      "fileMd5": "7ba40393bdebc9e282d59ac901a5517d",
+      "fileMd5": "1bef958f600ea27ee1ed5831c339faad",
       "deps": [
         {
           "file": "QRCoder.dll",
@@ -35,8 +35,8 @@
         }
       ],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/bilibili-plugin.zip",
-      "md5": "13534c0fe9a0d999c1d16c07206de3a1",
-      "size": 6795584,
+      "md5": "3e40a6f7fbf548d0f1e840d6a68ac97c",
+      "size": 6795598,
       "notes": "1.1.2：适配契约 v1 重新编译，功能不变。"
     },
     {
@@ -49,7 +49,7 @@
       "license": "Apache-2.0",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.Lyrics.dll",
-      "fileMd5": "4b5c1aabffd1eb1a71d2ddf8a2499968",
+      "fileMd5": "6686dec829a2e29d4e03f936be30c071",
       "deps": [
         { "file": "Lyricify.Lyrics.Helper.dll",
       "md5": "5a30c2d77798db65d75e021d3129c78d" },
@@ -63,8 +63,8 @@
         { "file": "WinRT.Runtime.dll", "md5": "edb1f8d15fe41838cd449141187ae032" }
       ],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyrics-plugin.zip",
-      "md5": "a022f962c3163e5a476b5146ced27332",
-      "size": 8153798,
+      "md5": "56300667080a52a656aeadf8e74d6c81",
+      "size": 8153894,
       "notes": "1.3.7：QQ 音乐源换 Lyricify 0.2.1（新版自带可用的搜索请求），QQ 源加限流退避防软降权，删掉自建搜索桥。"
     },
     {
@@ -77,7 +77,7 @@
       "license": "Apache-2.0",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.Spectrum.dll",
-      "fileMd5": "6d92c70598163e8b9672e029acfd3b6f",
+      "fileMd5": "85adb4747208a34a814092c740561dd8",
       "deps": [
         { "file": "Microsoft.Windows.SDK.NET.dll", "md5": "a00b91c2e00b89e387705af95b72bd6e" },
         { "file": "WinRT.Runtime.dll", "md5": "edb1f8d15fe41838cd449141187ae032" },
@@ -86,8 +86,8 @@
         { "file": "System.Numerics.Tensors.dll", "md5": "cde360ab74afb9b6d539040f66549e0c" }
       ],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/spectrum-plugin.zip",
-      "md5": "a10e8477467b5a01c1bad9d34814b4df",
-      "size": 7079189,
+      "md5": "71c8392d5abd99cd60be7b90c84662a9",
+      "size": 7079083,
       "notes": "1.0.2：锁定补漏——锁了之后不再能拖边缩放窗口。"
     },
     {
@@ -100,11 +100,11 @@
       "license": "Apache-2.0",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.NixieClock.dll",
-      "fileMd5": "62d552b8c47553722ac12c6ccf703cc3",
+      "fileMd5": "95ff9aad11e4bbbfbdf1daae513df30c",
       "deps": [],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
-      "md5": "950988054ecb6d4b2d9e4b2f6945dd59",
-      "size": 785091,
+      "md5": "391d3fae989f74e02be02663f6102623",
+      "size": 785230,
       "notes": "1.1.0：新增隐藏彩蛋「世界线变动率探测器」（命运石之门），双击窗口进出，双击/设置页开关皆可；几率后门在主程序开发者选项；隐藏英文字体 BONX（西梅时钟同款）；彩蛋菜单加仪器音效（默认/铃羽/嘟嘟噜，点击即切换试播）与世界线到达记录 LOG。"
     },
     {
