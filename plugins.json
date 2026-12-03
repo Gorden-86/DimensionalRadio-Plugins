@@ -129,17 +129,17 @@
       "name": "辉光管时钟",
       "description": "桌面上的辉光管时钟。",
       "author": "Dimensional Radio",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "kind": "plugin",
       "license": "Apache-2.0",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.NixieClock.dll",
-      "fileMd5": "1427f961c65ad0b24f7f4a47589c6413",
+      "fileMd5": "e00be1cffe0725cb50ca411aaed957e5",
       "deps": [],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
-      "md5": "858ed056823fae8653694ae97a850f40",
-      "size": 786908,
-      "notes": "1.1.1：点击穿透设置移到外层；锁定且无底框时可穿透，锁钮到屏幕顶自动下移；右键菜单动态开关穿透和底框。世界线探测器彩蛋保留。"
+      "md5": "a65bccfd001a07b28544b5d6c4cf1e7a",
+      "size": 786987,
+      "notes": "1.1.2：锁钮改回悬停显隐，锁定且开启穿透时鼠标移开也淡出；34×34 命中区保留，悬停到那一小块仍能把点击接回来解锁，不再靠常亮。"
     },
     {
       "id": "mpv",
