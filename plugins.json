@@ -42,7 +42,7 @@
     {
       "id": "lyrics",
       "name": "在线歌词",
-      "description": "按歌名和歌手找歌词，支持网易云、QQ 音乐、酷狗和 LRCLIB。",
+      "description": "按歌名和歌手找歌词，支持网易云、QQ 音乐、酷狗和 LRCLIB以及Apple Music。",
       "author": "Dimensional Radio",
       "version": "1.3.9",
       "kind": "lyrics",
@@ -65,7 +65,7 @@
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyrics-plugin.zip",
       "md5": "4b188a64173c9e5f14270a79b87fe73f",
       "size": 8162640,
-      "notes": "1.3.9：修 Apple 逐字歌词静默无结果（token 抓取正则笔误）；支持宿主直传 Apple 歌曲 ID，改名还原后直接查曲库，不再撞翻唱。"
+      "notes": "1.3.9：修 Apple 逐字歌词静默无结果；支持宿主直传 Apple 歌曲 ID，改名还原后直接查曲库，不再撞翻唱。"
     },
     {
       "id": "lyricsoffset",
@@ -87,7 +87,7 @@
     {
       "id": "spectrum",
       "name": "桌面频谱",
-      "description": "在桌面上摆一条实时频谱，抓系统正在放的声音，样式参数都能调。",
+      "description": "在桌面上摆一条实时频谱。",
       "author": "Dimensional Radio",
       "version": "1.0.2",
       "kind": "plugin",
@@ -110,7 +110,7 @@
     {
       "id": "nixie-clock",
       "name": "辉光管时钟",
-      "description": "桌面上的辉光管时钟，真辉光管照片贴图，命运石之门同款复古感。",
+      "description": "桌面上的辉光管时钟。",
       "author": "Dimensional Radio",
       "version": "1.1.0",
       "kind": "plugin",
