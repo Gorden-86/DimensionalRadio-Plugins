@@ -118,7 +118,7 @@ public sealed class MyLyricsPlugin : ILyricsPlugin
 - **发网络请求**：搜索、下载、登录轮询，都是插件自己的事，用自带 HTTP 客户端随便发。
 - **带自己的 NuGet 依赖**：DLL 会一起进包、一起装进插件目录，加载时自动解析。
   **引入第三方开源库必须声明**：实现 `IOpenSourcePlugin`，把库名、版本、协议、主页、用途一条一条列进
-  `OpenSourceNotices`，宿主汇总进开源许可列表（按插件分组标注）。SDK 包和系统运行时不用声明。
+  `OpenSourceNotices`，宿主汇总进开源许可列表（按插件分组标注）。字段说明和完整 `OssNotice` 示例见 `API.md` 的「IOpenSourcePlugin」一节；SDK 包和系统运行时不用声明。
 - **声明设置项**：`Settings` 里列出来，宿主照着画设置页，值持久化由宿主负责。
   类型有文本、开关、下拉（Choice）、颜色（Color，宿主渲染成调色板）；
   项可以带 `Group` 收进抽屉、`ShowWhen="key=值"` 做条件显示（选了自定义才亮出调色板这类）。

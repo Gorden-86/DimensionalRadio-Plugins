@@ -378,7 +378,29 @@ private bool HitLockButton(Point point)
 |---|---|---|
 | `OpenSourceNotices` | `IReadOnlyList<OssNotice>` | 静态声明；宿主汇总进「开源许可」窗口的插件分组 |
 
-引入第三方开源库必须声明（库名/版本/协议/主页/用途）；SDK 包和系统运行时不用声明。
+引入第三方开源库必须声明（库名/版本/协议/主页/用途）；SDK 包和系统运行时不用声明。一个库一条 `OssNotice`，示例：
+
+```csharp
+public sealed class MySpectrumPlugin : IRadioPlugin, IOpenSourcePlugin
+{
+    // Id / Name / Description / Version / Settings / Initialize 照基座写
+
+    public IReadOnlyList<OssNotice> OpenSourceNotices { get; } =
+    [
+        new("NAudio", "3.1.0", "MIT",
+            "https://github.com/naudio/NAudio",
+            "实时频谱采样")
+    ];
+}
+```
+
+| 字段 | 填什么 |
+|---|---|
+| `Name` | 库的项目名，不写 DLL 文件名 |
+| `Version` | 插件实际使用的版本，和 NuGet / 包内版本一致 |
+| `License` | SPDX 标识符，如 `MIT`、`Apache-2.0`、`LGPL-2.1+` |
+| `Url` | 项目主页或源码仓库 |
+| `Usage` | 一句话说这个库在插件里干什么，别写“使用了该库”这种空话 |
 
 ## 三、宿主给你的能力：IPluginContext
 
