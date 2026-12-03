@@ -33,7 +33,7 @@
 
 | 声明 | 默认 | 怎么改 |
 |---|---|---|
-| `PluginContract`（契约版本） | 跟 SDK 包走 | 升级 SDK 包自动更新 |
+| `PluginContractAttribute`（契约版本声明） | 跟 SDK 包走 | 升级 SDK 包自动更新；程序集特性，SDK build targets 自动注入，不要自己 `new` |
 | `AssemblyMetadata("PluginLicense")` | `MIT` | csproj 写 `<PluginLicense>Apache-2.0</PluginLicense>` |
 | `AssemblyCompany`（作者） | 无 | csproj 写 `<Authors>你的名字</Authors>` |
 
@@ -44,6 +44,12 @@
 | 成员 | 签名 | 触发时机 |
 |---|---|---|
 | `OnTrackChangedAsync` | `Task<bool> (LyricRequest request, ILyricsSink sink, CancellationToken)` | 每次换歌，宿主给**每个**歌词源广播一次；返回 `true` = 已向 sink 交词 |
+
+`ILyricsSink` 是这次广播专用的提交通道，只有一个方法：
+
+| 成员 | 签名 | 说明 |
+|---|---|---|
+| `Submit` | `void (LyricDocument document)` | 交一份本次请求的歌词；宿主按请求序号接收，切歌后交的会被丢弃 |
 
 规矩：宿主不 await 不催，方法内随便跑异步；切歌后才交到的词被丢弃；多个歌词源并存互不干扰，**都收下按来源存**。上屏规则由宿主与用户决定：默认「自动」= 先交到先用；用户可以在桌面歌词右键菜单里锁定某个来源，锁定后只认那家交的词（换歌保持锁定，切回「自动」解除）。插件不做来源比较，`LyricDocument.Source` 填清楚来源名就行，用户菜单里认的就是它。
 
@@ -67,6 +73,34 @@
 | `ParseAsync` | `Task<LyricDocument> (string filePath, CancellationToken)` | 用户在「导入字幕」选了匹配扩展名的文件；失败抛 `PluginException`，消息直接给用户 |
 
 ASS 的 `\k` 逐字标签映射成 `LyricWord` 就能吃到逐字扫描；SRT 没有逐字，整句常亮。
+
+### ILyricsTimingPlugin —— 歌词时间轴偏移（可选）
+
+| 成员 | 签名 | 说明 |
+|---|---|---|
+| `OffsetSeconds` | `double { get; }` | 当前偏移秒数；正数把歌词延后，负数提前。宿主每个渲染帧都读，保持轻量 |
+
+宿主在歌词源交词后、入库前按这个值整份平移时间轴；桌面歌词、来源切换、之后接歌词的插件拿到的都是偏移后的轴。插件不要自己改 `LyricDocument` 的 `Start` / `End`，也不要为了改偏移重建文档。
+
+典型做法是桌面控制条：偏移存字段，`OffsetSeconds` 直接返回；用户点 −/+ 时改字段并写回设置：
+
+```csharp
+public sealed class MyOffsetPlugin : IRadioPlugin, ILyricsTimingPlugin
+{
+    private double _offset;
+
+    public double OffsetSeconds => _offset;
+
+    private void Nudge(double delta)
+    {
+        // _context 在 Initialize 里拿到
+        _offset = Math.Clamp(_offset + delta, -10, 10);
+        _context.SetSetting("offset", _offset.ToString(CultureInfo.InvariantCulture));
+    }
+}
+```
+
+正数延后、负数提前。宿主每帧读 `OffsetSeconds`，getter 里别发请求、别遍历歌词。可选接口，普通插件不用实现。
 
 ### IVideoSourcePlugin —— 视频源
 
@@ -422,6 +456,14 @@ public sealed class MySpectrumPlugin : IRadioPlugin, IOpenSourcePlugin
 4. **日志和异常消息里不得出现敏感信息**：Cookie、Token、API Key、完整 URL 里的凭据参数一律脱敏。
 5. 插件健康状态、禁用、恢复、UI 呈现全部由宿主判断和展示，插件不做自我健康上报。
 
+`PluginException` 用来抛「该让用户看到原因」的业务失败，宿主直接把 `Message` 显示给用户：
+
+```csharp
+throw new PluginException("这个字幕文件里没有可用的歌词行");
+```
+
+不要把原始异常、堆栈、Cookie、Token 拼进消息；那些走日志或直接保留异常链，别拿来当用户提示。
+
 ### 线程与异步
 
 1. 所有异步接口（`Async` 后缀）在宿主的后台上下文调用，耗时操作随便做；**唯一保证 UI 线程的是 `RefreshPanel`**——它常被用来直接操作 WPF 窗口。
@@ -492,6 +534,7 @@ Cookie、Token、API Key、Session、登录凭据都算敏感数据。契约要�
 - **视频源**：`IVideoSourcePlugin` / `IVideoPanelPlugin` —— 任意网站视频搜索下载
 - **歌词源**：`ILyricsPlugin` —— 任意歌词站，广播来了自己决定找不找
 - **字幕导入**：`ILyricsImporter` —— 声明扩展名就自动路由文件
+- **时间轴偏移**：`ILyricsTimingPlugin` —— 宿主按 `OffsetSeconds` 整体平移歌词（官方 `lyrics-offset` 在用）
 - **扫码登录**：`ILoginPlugin` —— 需要登录态的插件（B站在用）
 - **桌面面板**：`IDesktopPanelPlugin` —— 频谱、氛围灯等常驻装饰窗
 - **歌词面板**：`ILyricsPanelPlugin` —— 宿主按帧推进度，插件自己画多行歌词（官方 `lyrics-panel` 在用）

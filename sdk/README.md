@@ -53,6 +53,7 @@
 |---|---|---|
 | `ILyricsPlugin` | 歌词源：换歌广播来了去找词，找到了主动提交 | 桌面歌词卡片、逐字扫描 |
 | `ILyricsImporter` | 把本地字幕文件（ASS、SRT、LRC…）解析成歌词 | 正在播放页「导入字幕」，按声明的扩展名路由 |
+| `ILyricsTimingPlugin` | 给歌词时间轴整体加减偏移 | 宿主每帧读 `OffsetSeconds`，在歌词入库前平移，所有显示一起生效 |
 | `IVideoSourcePlugin` | 搜索视频、下载成文件 | 场景页的视频源、下载建场景 |
 | `IVideoPanelPlugin` | 在视频源基础上加列分 P、预览地址、按集下载 | 选片面板（检测不到就退化成整条下载） |
 | `ILoginPlugin` | 生成二维码、轮询扫码状态 | 设置页的「扫码登录」按钮 |
