@@ -47,6 +47,8 @@
 
 规矩：宿主不 await 不催，方法内随便跑异步；切歌后才交到的词被丢弃；多个歌词源并存互不干扰，**都收下按来源存**。上屏规则由宿主与用户决定：默认「自动」= 先交到先用；用户可以在桌面歌词右键菜单里锁定某个来源，锁定后只认那家交的词（换歌保持锁定，切回「自动」解除）。插件不做来源比较，`LyricDocument.Source` 填清楚来源名就行，用户菜单里认的就是它。
 
+`LyricRequest` 除了歌名、歌手、专辑、时长，还带几个可选字段：`PlaybackSourceId`（SMTC 的播放器身份，按播放器分流清洗用）、`CanonicalTitle` / `CanonicalArtist` / `CanonicalAlbum`（宿主从播放器内存读到的站内标准名，拿它搜更准）、`AppleSongId`（Apple Music 播放时锁定的曲库 ID，可直查 Apple 歌词）。用不上的插件可以完全不管它们。
+
 ### 请求时效性（必须遵守）
 
 **sink 就是这次请求的句柄**。宿主每次换歌广播都发新的 `ILyricsSink`，内部带请求序号；你只能往**本次调用传给你的 sink** 提交，宿主收到提交后核对序号，不属于当前这首歌的提交直接丢弃。由此推出：
@@ -224,6 +226,30 @@ ResizeMode = config.Locked ? ResizeMode.NoResize : ResizeMode.CanResize;
 _chrome.ResizeBorderThickness = config.Locked ? new Thickness(0) : new Thickness(8);
 ```
 
+### ILyricsPanelPlugin —— 歌词显示面板（继承 IDesktopPanelPlugin，可选升级）
+
+| 成员 | 签名 | 触发时机 |
+|---|---|---|
+| `OnLyricsFrame` | `void (LyricsPanelFrame)` | 宿主约 60 帧推一次；UI 线程；暂停、没词、没歌也推 |
+
+`LyricsPanelFrame` 字段：
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `Playing` | `bool` | 当前是否在播；暂停时宿主照推，插件把画面冻在原地 |
+| `HasTrack` | `bool` | 有没有在播的歌；没歌时 `Document` 为 null |
+| `Document` | `LyricDocument?` | 手上的词；只在换词、换源、改偏移时换成新对象 |
+| `LineIndex` | `int` | 当前行进到第几行；`-1` 表示还没进第一行（前奏或没词） |
+| `Position` | `double` | 绝对播放秒数，已含偏移插件给的偏移 |
+| `Elapsed` | `double` | 当前行已经唱了几秒 |
+
+实现规矩：
+
+1. **按引用判断要不要重排**：`Document` 只在换词、换源、改偏移时换新对象，引用没变就只改进度和文字，别逐帧深比或重建控件。
+2. **这个回调每帧都过，要轻**：文本、扫描位置这类每帧能就地改的就地改；量字、重排只在 `Document` 引用变化时做。
+3. **桌面歌词卡收起不代表没帧**：只要还装着歌词面板插件，宿主就常开计时器照推，别假设"没卡就没帧"。
+4. **面板窗口照桌面面板的规矩来**：摆、收、锁走 `IDesktopPanelPlugin` / `ILockablePanelPlugin`；官方 `lyrics-panel` 是现成参考——780×420 透明窗、多行同屏、当前行放大居中、逐字扫描、邻行淡出、弹簧滚动、间奏点点。
+
 ### IOpenSourcePlugin —— 开源声明
 
 | 成员 | 签名 | 触发时机 |
@@ -270,10 +296,12 @@ _chrome.ResizeBorderThickness = config.Locked ? new Thickness(0) : new Thickness
 | `QrLoginSession` | Key, Url, QrPng | 一次登录会话，QrPng 是二维码 PNG 字节 |
 | `QrLoginResult` | State, Credential?, Message | 轮询结果；成功时 Credential 可直接存 |
 | `QrLoginState` | Waiting / Scanned / Expired / Success / Failed | 扫码状态 |
-| `LyricRequest` | Title, Artist, Album, DurationSeconds? | 换歌广播的请求，时长用来分辨同名不同版本。请求没有独立 ID 字段——每次广播的 sink 就是请求句柄，时效性靠它（见歌词时效性一节） |
+| `LyricRequest` | Title, Artist, Album, DurationSeconds?, PlaybackSourceId?, CanonicalTitle?, CanonicalArtist?, CanonicalAlbum?, AppleSongId? | 换歌广播的请求；可选字段见歌词源一节，不用可以不管。请求没有独立 ID 字段——每次广播的 sink 就是请求句柄，时效性靠它（见歌词时效性一节） |
 | `LyricDocument` | Lines, Source | 一首歌的歌词，行已按时间排好，Source 是给人看的来源名。**宿主不拿 Source 当来源身份**：一个插件就是一个来源，身份就是插件的 `Id`，所以不需要另设 ProviderId |
-| `LyricLine` | Start, End, Text, Translation?, Romanization?, Words | 一行歌词（秒）；译文/音译没有就是 null |
+| `LyricLine` | Start, End, Text, Translation?, Romanization?, Words, Background? | 一行歌词（秒）；译文/音译没有就是 null；Background 是同一句的背景和声，没有就是 null |
+| `LyricBackground` | Text, Words | 背景和声：主行下面单独一行小字，Words 是它自己的逐字时间，为空说明只对到行级 |
 | `LyricWord` | Start, End, Text | 逐字的一片；Words 为空说明整行只对到行级 |
+| `LyricsPanelFrame` | Playing, HasTrack, Document?, LineIndex, Position, Elapsed | 歌词面板的一帧快照，见 `ILyricsPanelPlugin` |
 | `OssNotice` | Name, Version, License, Url, Usage | 一条开源致谢 |
 
 ## 五、设置项模型（PluginSetting）
@@ -322,6 +350,7 @@ Cookie、Token、API Key、Session、登录凭据都算敏感数据。契约要�
 - **字幕导入**：`ILyricsImporter` —— 声明扩展名就自动路由文件
 - **扫码登录**：`ILoginPlugin` —— 需要登录态的插件（B站在用）
 - **桌面面板**：`IDesktopPanelPlugin` —— 频谱、氛围灯等常驻装饰窗
+- **歌词面板**：`ILyricsPanelPlugin` —— 宿主按帧推进度，插件自己画多行歌词（官方 `lyrics-panel` 在用）
 - **位置锁定与窗口注册**：`ILockablePanelPlugin` —— 面板窗口进宿主窗口注册表，支持全体锁定下发（频谱、辉光管时钟在用）
 - **登录态复用**：`IPluginContext` 暂无跨插件凭据共享；需要登录的插件各自实现 `ILoginPlugin`
 

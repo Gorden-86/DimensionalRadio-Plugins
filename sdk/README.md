@@ -2,7 +2,7 @@
 
 次元电台的插件 = 一个实现 `IRadioPlugin` 能力接口的 .NET 类库。引用这个 SDK 包，写完打包成 zip，就能被主程序加载。
 
-- SDK 包：本目录的 `DimensionalRadio.Plugin.Abstractions.1.3.3.nupkg`
+- SDK 包：本目录的 `DimensionalRadio.Plugin.Abstractions.1.3.4.nupkg`
 - 契约版本：1（契约号和包版本是两回事：契约是协议，包是工具；契约改了包就升一位）
 - 接口逐条参考（成员签名、触发时机、数据记录、预留扩展点）：[API.md](API.md)
 
@@ -21,7 +21,7 @@
        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
      </PropertyGroup>
      <ItemGroup>
-       <PackageReference Include="DimensionalRadio.Plugin.Abstractions" Version="1.3.3" />
+       <PackageReference Include="DimensionalRadio.Plugin.Abstractions" Version="1.3.4" />
      </ItemGroup>
    </Project>
    ```
@@ -58,6 +58,7 @@
 | `ILoginPlugin` | 生成二维码、轮询扫码状态 | 设置页的「扫码登录」按钮 |
 | `IDesktopPanelPlugin` | 往桌面摆常驻装饰窗（频谱、氛围灯这类） | 启动、重载、设置保存后调 `RefreshPanel`，摆不摆插件自己定 |
 | `ILockablePanelPlugin` | 面板窗口纳入宿主窗口注册表，支持「锁定全部挂件」下发 | 托盘菜单的挂件管理；面板点锁后宿主自动收到通报 |
+| `ILyricsPanelPlugin` | 歌词显示面板：宿主每帧推进度，插件自己画多行/逐字/动画 | 官方 `lyrics-panel`；桌面歌词卡收起也照推帧 |
 | `IOpenSourcePlugin` | 声明插件引入的第三方开源库 | 设置页「开源许可」弹窗的「插件使用的开源项目」分组 |
 
 可选接口不需要全实现：`IVideoPanelPlugin` 继承自 `IVideoSourcePlugin`，实现了它主程序自动升级成面板模式。
