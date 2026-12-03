@@ -106,12 +106,12 @@
       "name": "桌面频谱",
       "description": "在桌面上摆一条实时频谱。",
       "author": "Dimensional Radio",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "kind": "plugin",
       "license": "Apache-2.0",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.Spectrum.dll",
-      "fileMd5": "38668cc5dd7073f41dcf9f24ecf029f8",
+      "fileMd5": "6de93e9c522516ec78b725e2f9117ae3",
       "deps": [
         { "file": "Microsoft.Windows.SDK.NET.dll", "md5": "a00b91c2e00b89e387705af95b72bd6e" },
         { "file": "WinRT.Runtime.dll", "md5": "edb1f8d15fe41838cd449141187ae032" },
@@ -120,9 +120,9 @@
         { "file": "System.Numerics.Tensors.dll", "md5": "cde360ab74afb9b6d539040f66549e0c" }
       ],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/spectrum-plugin.zip",
-      "md5": "46e8e7a3cc069e38b6fdb796e69ca1b2",
-      "size": 7080574,
-      "notes": "1.0.3：锁定且无背景框时支持点击穿透；锁钮跟窗口顶边自动下移；右键菜单可开关穿透和背景框。"
+      "md5": "b64d7116f170a1fb5f04f230880b79ad",
+      "size": 7080557,
+      "notes": "1.0.4：修锁定且开启点击穿透时锁钮提示不淡出；命中区保留，悬停仍可解锁。"
     },
     {
       "id": "nixie-clock",
