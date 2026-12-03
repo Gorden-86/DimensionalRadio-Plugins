@@ -44,12 +44,12 @@
       "name": "在线歌词",
       "description": "按歌名和歌手找歌词，支持网易云、QQ 音乐、酷狗和 LRCLIB以及Apple Music。",
       "author": "Dimensional Radio",
-      "version": "1.3.9",
+      "version": "1.4.0",
       "kind": "lyrics",
       "license": "Apache-2.0",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.Lyrics.dll",
-      "fileMd5": "e7c8ad43fa8ad72728c1e6ee7a28332d",
+      "fileMd5": "51ea21dc56708d7bd492d82bcb2378bd",
       "deps": [
         { "file": "Lyricify.Lyrics.Helper.dll",
       "md5": "5a30c2d77798db65d75e021d3129c78d" },
@@ -63,9 +63,26 @@
         { "file": "WinRT.Runtime.dll", "md5": "edb1f8d15fe41838cd449141187ae032" }
       ],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyrics-plugin.zip",
-      "md5": "4b188a64173c9e5f14270a79b87fe73f",
-      "size": 8162640,
-      "notes": "1.3.9：修 Apple 逐字歌词静默无结果；支持宿主直传 Apple 歌曲 ID，改名还原后直接查曲库，不再撞翻唱。"
+      "md5": "8bfed2dc8ec46e9f726849548dd4ccd8",
+      "size": 8169036,
+      "notes": "1.4.0：QQ 音乐补回罗马音轨；Apple TTML 兼容冒号时间，60 秒后译文和音译不再丢；新增 8 首/5 分钟曲目缓存，A→B→A 直接复用。"
+    },
+    {
+      "id": "lyrics-panel",
+      "name": "歌词面板",
+      "description": "在桌面上铺一块多行歌词，苹果风排版，跟着播放逐字点亮。",
+      "author": "Dimensional Radio",
+      "version": "1.1.0",
+      "kind": "plugin",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+      "file": "DimensionalRadio.Plugins.LyricsPanel.dll",
+      "fileMd5": "2d28b09a28274bf198182df015442913",
+      "deps": [],
+      "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyricspanel-plugin.zip",
+      "md5": "62028dc290336042b29432667617096e",
+      "size": 20828,
+      "notes": "1.1.0：新增桌面歌词面板；苹果风多行、和声行、当前词上浮、译文/罗马音开关；锁定且开启穿透后点面板落到桌面。"
     },
     {
       "id": "lyricsoffset",
@@ -89,12 +106,12 @@
       "name": "桌面频谱",
       "description": "在桌面上摆一条实时频谱。",
       "author": "Dimensional Radio",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "kind": "plugin",
       "license": "Apache-2.0",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.Spectrum.dll",
-      "fileMd5": "85adb4747208a34a814092c740561dd8",
+      "fileMd5": "38668cc5dd7073f41dcf9f24ecf029f8",
       "deps": [
         { "file": "Microsoft.Windows.SDK.NET.dll", "md5": "a00b91c2e00b89e387705af95b72bd6e" },
         { "file": "WinRT.Runtime.dll", "md5": "edb1f8d15fe41838cd449141187ae032" },
@@ -103,26 +120,26 @@
         { "file": "System.Numerics.Tensors.dll", "md5": "cde360ab74afb9b6d539040f66549e0c" }
       ],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/spectrum-plugin.zip",
-      "md5": "71c8392d5abd99cd60be7b90c84662a9",
-      "size": 7079083,
-      "notes": "1.0.2：锁定补漏——锁了之后不再能拖边缩放窗口。"
+      "md5": "46e8e7a3cc069e38b6fdb796e69ca1b2",
+      "size": 7080574,
+      "notes": "1.0.3：锁定且无背景框时支持点击穿透；锁钮跟窗口顶边自动下移；右键菜单可开关穿透和背景框。"
     },
     {
       "id": "nixie-clock",
       "name": "辉光管时钟",
       "description": "桌面上的辉光管时钟。",
       "author": "Dimensional Radio",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "kind": "plugin",
       "license": "Apache-2.0",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.NixieClock.dll",
-      "fileMd5": "95ff9aad11e4bbbfbdf1daae513df30c",
+      "fileMd5": "1427f961c65ad0b24f7f4a47589c6413",
       "deps": [],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
-      "md5": "391d3fae989f74e02be02663f6102623",
-      "size": 785230,
-      "notes": "1.1.0：新增隐藏彩蛋「世界线变动率探测器」（命运石之门），双击窗口进出，双击/设置页开关皆可；几率后门在主程序开发者选项；隐藏英文字体 BONX（西梅时钟同款）；彩蛋菜单加仪器音效（默认/铃羽/嘟嘟噜，点击即切换试播）与世界线到达记录 LOG。"
+      "md5": "858ed056823fae8653694ae97a850f40",
+      "size": 786908,
+      "notes": "1.1.1：点击穿透设置移到外层；锁定且无底框时可穿透，锁钮到屏幕顶自动下移；右键菜单动态开关穿透和底框。世界线探测器彩蛋保留。"
     },
     {
       "id": "mpv",

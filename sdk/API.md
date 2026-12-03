@@ -119,6 +119,8 @@ HTTP 下载本身也是插件自己的事（宿主不代下载），带自己的
 
 插件自己读设置决定摆上桌面、收走还是按新参数重摆（桌面频谱就这么做的）。**禁用插件的收尾就发生在这里**：开关关掉后再调的 `RefreshPanel` 就是你收走窗口的信号，别等 `Shutdown`。
 
+带透明区的桌面挂件，推荐同时实现 `ILockablePanelPlugin` 和「点击穿透」：锁钮交给宿主注册表，穿透只在锁定且没有背景板时生效，空白落到桌面，锁钮保留可点。参考实现见下面「点击穿透推荐实现」。
+
 ### ILockablePanelPlugin —— 位置锁定纳入宿主统一管理（继承 IDesktopPanelPlugin，可选升级）
 
 | 成员 | 签名 | 说明 |
@@ -163,7 +165,7 @@ public sealed class MyPanelPlugin : IDesktopPanelPlugin, ILockablePanelPlugin
 1. **锁钮**：34×34 圆钮（`CornerRadius 17`）浮在窗口顶部的独立钮行（行高 42，钮不压内容），Segoe MDL2 Assets 图标：锁定 `\uE785`、未锁 `\uE72E`。
 2. **显隐只归窗口 hover 管**：窗口 `MouseEnter` → `Opacity = 1`，`MouseLeave` → `Opacity = 0`。锁定状态**不要**半透明常驻——鼠标不在面板上就该完全隐藏。锁钮自己的 MouseEnter/Leave 别掺和透明度，否则鼠标在面板里移进移出锁钮会闪烁。
 3. **ApplyConfig 别拍灭悬停中的钮**：写 `_lockButton.Opacity = IsMouseOver ? 1 : 0;`。
-4. **锁定语义 = 死面板**：拖动 return、右键菜单不弹、双击这类面板交互全部停掉；解锁靠悬停出现的锁钮。**无边框窗还要把缩放一并锁死**：锁定时 `ResizeMode = NoResize` 且 `WindowChrome` 的 `ResizeBorderThickness` 清零，解锁恢复——缩放热区在 native 层的 WM_NCHITTEST 生效，WPF 鼠标事件拦不住，只挡事件的话锁定后照样能拖边缩放。也别做整窗穿透（`WS_EX_TRANSPARENT`）：穿透后鼠标够不到窗口，锁钮就点不了了。
+4. **锁定语义 = 死面板**：拖动 return、右键菜单不弹、双击这类面板交互全部停掉；解锁靠悬停出现的锁钮。**无边框窗还要把缩放一并锁死**：锁定时 `ResizeMode = NoResize` 且 `WindowChrome` 的 `ResizeBorderThickness` 清零，解锁恢复——缩放热区在 native 层的 WM_NCHITTEST 生效，WPF 鼠标事件拦不住，只挡事件的话锁定后照样能拖边缩放。点击穿透按下一节做，不要裸上 `WS_EX_TRANSPARENT`：不轮询锁钮就会把锁钮一起透掉。
 5. **点击锁钮**：`args.Handled = true` 截住冒泡（不然点锁会触发拖动），然后写反 locked 的值。
 6. **状态存设置键**：`locked`（Flag，默认 false）。走设置链的好处：宿主自动收到通报（窗口注册表跟着更新）、落盘跨重启、设置页可见。
 
@@ -225,6 +227,126 @@ WindowChrome.SetWindowChrome(this, _chrome);
 ResizeMode = config.Locked ? ResizeMode.NoResize : ResizeMode.CanResize;
 _chrome.ResizeBorderThickness = config.Locked ? new Thickness(0) : new Thickness(8);
 ```
+
+### 点击穿透推荐实现（带透明区的桌面挂件建议加入）
+
+桌面挂件通常有透明空白，建议给这类插件加一个 `clickThrough` 设置，并把生效条件绑在「锁定 + 没有背景板」上：
+
+- 未锁：用户还要拖动、开右键菜单，不能穿透。
+- 已锁但背景板还在：背景板是视觉控件，整窗穿透会让它变成一块点不到的装饰，建议只在无背景板时生效。
+- 锁定且无背景板：空白区域透给桌面，锁钮仍可点。
+
+设置项照这个声明，默认关，别默认开：
+
+```csharp
+new("clickThrough", "点击穿透", "锁定后、无背景板时，点空白直接落到桌面，锁钮仍可点", PluginSettingType.Flag, "false"),
+```
+
+实现方式：整窗挂 `WS_EX_TRANSPARENT`，不要用 `WM_NCHITTEST` 返回 `HTTRANSPARENT`。后者只在同线程内向下递，桌面其它进程收不到。`WS_EX_TRANSPARENT` 会让整窗不接鼠标，所以每 20ms 用 `GetCursorPos` 看一次光标；落在锁钮上就临时摘掉样式，其余时间保持穿透。
+
+以下可直接抄（工程需开 `UseWPF`）：
+
+```csharp
+// 桌面挂件共用的点击穿透开关。整窗挂 WS_EX_TRANSPARENT，
+// 光标移到锁钮这类必须能点的控件上时临时摘掉，其余区域全透。
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Threading;
+
+internal static class PanelClickThrough
+{
+    private const int GwlExStyle = -20;
+    private const int WsExTransparent = 0x00000020;
+
+    public static void Attach(Window window, Func<Point, bool> isInteractive, Func<bool> enabled)
+    {
+        var handle = new WindowInteropHelper(window).EnsureHandle();
+
+        var timer = new DispatcherTimer(DispatcherPriority.Input)
+        {
+            Interval = TimeSpan.FromMilliseconds(20)
+        };
+
+        var transparent = false;
+
+        void Apply(bool on)
+        {
+            if (on == transparent) return;
+
+            transparent = on;
+            var style = GetWindowLong(handle, GwlExStyle);
+            style = on ? style | WsExTransparent : style & ~WsExTransparent;
+            SetWindowLong(handle, GwlExStyle, style);
+        }
+
+        timer.Tick += (_, _) =>
+        {
+            if (!enabled())
+            {
+                Apply(false);
+                return;
+            }
+
+            if (!GetCursorPos(out var cursor))
+            {
+                Apply(true);
+                return;
+            }
+
+            var local = window.PointFromScreen(new Point(cursor.X, cursor.Y));
+            Apply(!isInteractive(local));
+        };
+
+        window.Loaded += (_, _) => timer.Start();
+        window.Closed += (_, _) =>
+        {
+            timer.Stop();
+            Apply(false);
+        };
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint
+    {
+        public int X;
+        public int Y;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetCursorPos(out NativePoint point);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    private static extern int GetWindowLong(IntPtr hwnd, int index);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
+    private static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+}
+```
+
+窗口侧接上：
+
+```csharp
+// 构造器里挂一次；回调每次读最新状态，不用在 ApplyConfig 里手动开关。
+PanelClickThrough.Attach(this, HitLockButton, () => _applied.Locked && _applied.ClickThrough && !_applied.ShowFrame);
+
+// 锁钮的命中区。窗口内坐标，别用屏幕坐标。
+private bool HitLockButton(Point point)
+{
+    if (_lockButton.Visibility != Visibility.Visible) return false;
+
+    var origin = _lockButton.TranslatePoint(new Point(0, 0), this);
+    return new Rect(origin, _lockButton.RenderSize).Contains(point);
+}
+```
+
+几个容易踩的点：
+
+- **没有锁钮就别整窗穿透**。锁定 + 穿透后整窗不接鼠标，用户只能去设置页或托盘「全部解锁」；先把锁钮补上，再让 `clickThrough` 可关。
+- **锁钮右键菜单也要接**。整窗穿透时只有锁钮区域会临时恢复鼠标，锁定后还想开关穿透/背景框，就让锁钮处理 `MouseRightButtonUp`。
+- **别在未锁时穿透**。面板还要拖动、开设置；用户开了穿透却发现拖不动，会以为坏了。
+- **背景板关掉才透**。有背景板时整块都是视觉控件，透掉后右键菜单和空白拖拽都找不到入口。
+- **不要用 `WM_NCHITTEST` + `HTTRANSPARENT` 替代**。它只在同线程内递，桌面别的进程收不到，实测不可靠。
 
 ### ILyricsPanelPlugin —— 歌词显示面板（继承 IDesktopPanelPlugin，可选升级）
 
