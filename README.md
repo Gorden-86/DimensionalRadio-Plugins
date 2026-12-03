@@ -1,7 +1,9 @@
 # Dimensional Radio 插件清单
 
-次元电台（Dimensional Radio）读取本仓库的 [`plugins.json`](plugins.json)，在「插件中心」里列出可用插件。
-客户端只读清单；**下载插件包时会校验 MD5**，对不上就丢弃。
+次元电台（Dimensional Radio）读取本仓库的 [`plugins.json`](plugins.json)，在「插件中心」里列出、下载和安装插件。
+下载插件包会校验 MD5；安装后加载前会再核一次文件 MD5 和契约声明。
+
+当前清单 `version` 是 3，SDK 包 1.3.4，契约版本 1。清单结构和字段含义见下文。
 
 ## 开发插件
 
@@ -12,7 +14,7 @@
 
 ```json
 {
-  "version": 2,
+  "version": 3,
   "plugins": [
     {
       "id": "demo-theme",
@@ -37,7 +39,7 @@
 | `description` | 是 | 一句话说明 |
 | `author` | 是 | 作者 |
 | `version` | 是 | 插件版本，客户端只展示 |
-| `kind` | 是 | `wallpaper` 壁纸源 / `work` 作品源 / `lyrics` 歌词源 / `theme` 样式包 / `plugin` 扩展功能；`tool`、`runtime` 是依赖包，装独立目录不显示分类 |
+| `kind` | 是 | `wallpaper` 壁纸源 / `work` 作品源 / `lyrics` 歌词源 / `theme` 样式包 / `plugin` 扩展功能；`tool`、`runtime` 是依赖包，装独立目录、不参与 DLL 加载，卡片归到「扩展功能」。`work` 目前只有分类标签，尚无能力接口 |
 | `license` | 是 | 分发协议，如 `MIT`、`Apache-2.0`。插件中心卡片会显示，必须与插件实际授权一致 |
 | `homepage` | 是 | 主页或发布页，没有下载地址时点按钮会打开它 |
 | `downloadUrl` | 否 | 插件包直链。给了才会出现「下载」按钮 |
@@ -55,11 +57,12 @@ md5sum demo-theme.zip      # Linux / macOS
 certutil -hashfile demo-theme.zip MD5   # Windows
 ```
 
-只管到"包有没有被换过"。客户端不签名、不自动安装，装什么由用户自己判断。
+只管到"包有没有被换过"。客户端不验证作者身份，装什么由用户自己判断；安装动作仍要用户点确认。
 
 ## 提交插件
 
 开 PR，在 `plugins.json` 的 `plugins` 数组里追加一项。清单为空时客户端显示「暂无插件」。
+提交前先看 [`sdk/API.md`](sdk/API.md) 的契约和 [`sdk/README.md`](sdk/README.md) 的打包流程。
 
 ## 许可与分发
 
@@ -67,7 +70,7 @@ certutil -hashfile demo-theme.zip MD5   # Windows
 |---|---|---|
 | 本仓库（清单、文档、主题包） | [Apache-2.0](LICENSE) | 跟主程序同源 |
 | 官方插件包（哔哩哔哩视频源、在线歌词、歌词偏移、歌词面板、辉光管时钟、桌面频谱） | Apache-2.0 | 随主程序 Apache-2.0 分发 |
-| libmpv 运行时包（`packages/mpv-runtime.zip`） | **LGPL-2.1+** | mpv 的 LGPL 构建。`libmpv-2.dll` 由用户放置到程序目录、宿主经 C API 动态调用，不修改、不分发其源码；仓库仅分发热心的社区构建产物，使用者须自行遵守 LGPL 的授权要求 |
+| libmpv 运行时包（`packages/mpv-runtime.zip`） | **LGPL-2.1+** | mpv 的 LGPL 构建。插件中心把它装到数据目录的 `mpv` 文件夹，宿主经 C API 动态调用，不修改、不链接、不分发其源码；仓库仅分发社区构建产物，使用者须自行遵守 LGPL 的授权要求 |
 | 第三方提交的插件 | 随作者声明 | 开 PR 时须在条目或插件包内注明许可证；未声明的按仓库默认 Apache-2.0 处理 |
 
 注意：MIT、Apache-2.0 允许商用和闭源分发，要求保留版权与许可证声明；LGPL 对二进制的再分发有对应义务（随附许可文本、标注修改、允许用户替换该组件）。

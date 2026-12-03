@@ -49,7 +49,7 @@
       "license": "Apache-2.0",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.Lyrics.dll",
-      "fileMd5": "51ea21dc56708d7bd492d82bcb2378bd",
+      "fileMd5": "768aae9aa8e70b5809ac885791b2c758",
       "deps": [
         { "file": "Lyricify.Lyrics.Helper.dll",
       "md5": "5a30c2d77798db65d75e021d3129c78d" },
@@ -63,8 +63,8 @@
         { "file": "WinRT.Runtime.dll", "md5": "edb1f8d15fe41838cd449141187ae032" }
       ],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyrics-plugin.zip",
-      "md5": "8bfed2dc8ec46e9f726849548dd4ccd8",
-      "size": 8169036,
+      "md5": "1dd9860bb52b514880012570b4ef110b",
+      "size": 7849285,
       "notes": "1.4.0：QQ 音乐补回罗马音轨；Apple TTML 兼容冒号时间，60 秒后译文和音译不再丢；新增 8 首/5 分钟曲目缓存，A→B→A 直接复用。"
     },
     {
@@ -72,17 +72,17 @@
       "name": "歌词面板",
       "description": "在桌面上铺一块多行歌词，苹果风排版，跟着播放逐字点亮。",
       "author": "Dimensional Radio",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "kind": "plugin",
       "license": "Apache-2.0",
       "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
       "file": "DimensionalRadio.Plugins.LyricsPanel.dll",
-      "fileMd5": "2d28b09a28274bf198182df015442913",
+      "fileMd5": "8f9b813f8f2ba6035b5546b499940db8",
       "deps": [],
       "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyricspanel-plugin.zip",
-      "md5": "62028dc290336042b29432667617096e",
-      "size": 20828,
-      "notes": "1.1.0：新增桌面歌词面板；苹果风多行、和声行、当前词上浮、译文/罗马音开关；锁定且开启穿透后点面板落到桌面。"
+      "md5": "5d1370d6a9a7561ae3963e7c7612e5b0",
+      "size": 30034,
+      "notes": "1.1.1：修复逐字擦亮、逐字弹簧、浅底反色与阴影重影；完整补齐 am-lyrics 三点式间奏呼吸、弹收与提前收行；滚动改用连续物理弹簧并后台预热下一行。"
     },
     {
       "id": "lyricsoffset",
