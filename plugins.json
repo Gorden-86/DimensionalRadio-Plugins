@@ -1,185 +1,311 @@
 {
-  "version": 3,
-  "plugins": [
-    {
-      "id": "bilibili",
-      "name": "哔哩哔哩视频源",
-      "description": "搜索 B 站视频，下载后直接当桌面场景。登录后可取 720P 以上。",
-      "author": "Dimensional Radio",
-      "version": "1.1.2",
-      "kind": "wallpaper",
-      "license": "Apache-2.0",
-      "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
-      "file": "DimensionalRadio.Plugins.Bilibili.dll",
-      "fileMd5": "1bef958f600ea27ee1ed5831c339faad",
-      "deps": [
-        {
-          "file": "QRCoder.dll",
-          "md5": "50f3c4e1f42753ed72d07138ac9b7a73"
-        },
-        {
-          "file": "System.Drawing.Common.dll",
-          "md5": "916949ef1ba93758bd98d58a6b278092"
-        },
-        {
-          "file": "Microsoft.Win32.SystemEvents.dll",
-          "md5": "52c8b8b9b9042e81ac37425279af8080"
-        },
-        {
-          "file": "Microsoft.Windows.SDK.NET.dll",
-          "md5": "a00b91c2e00b89e387705af95b72bd6e"
-        },
-        {
-          "file": "WinRT.Runtime.dll",
-          "md5": "edb1f8d15fe41838cd449141187ae032"
-        }
-      ],
-      "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/bilibili-plugin.zip",
-      "md5": "3e40a6f7fbf548d0f1e840d6a68ac97c",
-      "size": 6795598,
-      "notes": "1.1.2：适配契约 v1 重新编译，功能不变。"
-    },
-    {
-      "id": "lyrics",
-      "name": "在线歌词",
-      "description": "按歌名和歌手找歌词，支持网易云、QQ 音乐、酷狗和 LRCLIB以及Apple Music。",
-      "author": "Dimensional Radio",
-      "version": "1.4.0",
-      "kind": "lyrics",
-      "license": "Apache-2.0",
-      "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
-      "file": "DimensionalRadio.Plugins.Lyrics.dll",
-      "fileMd5": "768aae9aa8e70b5809ac885791b2c758",
-      "deps": [
-        { "file": "Lyricify.Lyrics.Helper.dll",
-      "md5": "5a30c2d77798db65d75e021d3129c78d" },
-        { "file": "OpenccNetLib.dll", "md5": "1325aa7cae97ab7acae549ce34edaca1" },
-        { "file": "Newtonsoft.Json.dll", "md5": "adf3e3eecde20b7c9661e9c47106a14a" },
-        { "file": "ICSharpCode.SharpZipLib.dll", "md5": "900bf2b7812788efb97eb6b1b63814a0" },
-        { "file": "ChineseConverter.dll", "md5": "dd890dd2f1a46c36615ae03cb8ac5168" },
-        { "file": "System.Formats.Cbor.dll", "md5": "5567a5e9f24699540f580562a804dd20" },
-        { "file": "ZstdSharp.dll", "md5": "fad83206b5b3a7659e9ae57ffae1deeb" },
-        { "file": "Microsoft.Windows.SDK.NET.dll", "md5": "a00b91c2e00b89e387705af95b72bd6e" },
-        { "file": "WinRT.Runtime.dll", "md5": "edb1f8d15fe41838cd449141187ae032" }
-      ],
-      "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyrics-plugin.zip",
-      "md5": "1dd9860bb52b514880012570b4ef110b",
-      "size": 7849285,
-      "notes": "1.4.0：QQ 音乐补回罗马音轨；Apple TTML 兼容冒号时间，60 秒后译文和音译不再丢；新增 8 首/5 分钟曲目缓存，A→B→A 直接复用。"
-    },
-    {
-      "id": "lyrics-panel",
-      "name": "歌词面板",
-      "description": "在桌面上铺一块多行歌词，苹果风排版，跟着播放逐字点亮。",
-      "author": "Dimensional Radio",
-      "version": "1.1.1",
-      "kind": "plugin",
-      "license": "Apache-2.0",
-      "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
-      "file": "DimensionalRadio.Plugins.LyricsPanel.dll",
-      "fileMd5": "8f9b813f8f2ba6035b5546b499940db8",
-      "deps": [],
-      "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyricspanel-plugin.zip",
-      "md5": "5d1370d6a9a7561ae3963e7c7612e5b0",
-      "size": 30034,
-      "notes": "1.1.1：修复逐字擦亮、逐字弹簧、浅底反色与阴影重影；完整补齐 am-lyrics 三点式间奏呼吸、弹收与提前收行；滚动改用连续物理弹簧并后台预热下一行。"
-    },
-    {
-      "id": "lyricsoffset",
-      "name": "歌词偏移",
-      "description": "桌面歌词快慢不对时整体调偏移，数据层平移，所有歌词显示一起生效。",
-      "author": "Dimensional Radio",
-      "version": "1.0.0",
-      "kind": "plugin",
-      "license": "Apache-2.0",
-      "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
-      "file": "DimensionalRadio.Plugins.LyricsOffset.dll",
-      "fileMd5": "f8246a911aae6e81cbd7d7607b3f9357",
-      "deps": [],
-      "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyricsoffset-plugin.zip",
-      "md5": "3a24cc749bda3d9699d4c96a3981f154",
-      "size": 11655,
-      "notes": "1.0.0：首个版本。胶囊控制条，提前/延后 0.5 秒、归零、锁定位置、右键退出；偏移在数据层平移时间轴，其他歌词显示一并吃到。"
-    },
-    {
-      "id": "spectrum",
-      "name": "桌面频谱",
-      "description": "在桌面上摆一条实时频谱。",
-      "author": "Dimensional Radio",
-      "version": "1.0.4",
-      "kind": "plugin",
-      "license": "Apache-2.0",
-      "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
-      "file": "DimensionalRadio.Plugins.Spectrum.dll",
-      "fileMd5": "6de93e9c522516ec78b725e2f9117ae3",
-      "deps": [
-        { "file": "Microsoft.Windows.SDK.NET.dll", "md5": "a00b91c2e00b89e387705af95b72bd6e" },
-        { "file": "WinRT.Runtime.dll", "md5": "edb1f8d15fe41838cd449141187ae032" },
-        { "file": "NAudio.Core.dll", "md5": "3f50ce0191964cdd6e88f96742dd3807" },
-        { "file": "NAudio.Wasapi.dll", "md5": "894879f74ae32a3aa5ff7a7084337680" },
-        { "file": "System.Numerics.Tensors.dll", "md5": "cde360ab74afb9b6d539040f66549e0c" }
-      ],
-      "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/spectrum-plugin.zip",
-      "md5": "b64d7116f170a1fb5f04f230880b79ad",
-      "size": 7080557,
-      "notes": "1.0.4：修锁定且开启点击穿透时锁钮提示不淡出；命中区保留，悬停仍可解锁。"
-    },
-    {
-      "id": "nixie-clock",
-      "name": "辉光管时钟",
-      "description": "桌面上的辉光管时钟。",
-      "author": "Dimensional Radio",
-      "version": "1.1.2",
-      "kind": "plugin",
-      "license": "Apache-2.0",
-      "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
-      "file": "DimensionalRadio.Plugins.NixieClock.dll",
-      "fileMd5": "e00be1cffe0725cb50ca411aaed957e5",
-      "deps": [],
-      "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
-      "md5": "a65bccfd001a07b28544b5d6c4cf1e7a",
-      "size": 786987,
-      "notes": "1.1.2：锁钮改回悬停显隐，锁定且开启穿透时鼠标移开也淡出；34×34 命中区保留，悬停到那一小块仍能把点击接回来解锁，不再靠常亮。"
-    },
-    {
-      "id": "mpv",
-      "name": "libmpv",
-      "description": "视频壁纸和预览用的播放引擎。",
-      "author": "mpv.io",
-      "version": "0.42.0",
-      "kind": "runtime",
-      "homepage": "https://mpv.io/",
-      "file": "libmpv-2.dll",
-      "fileMd5": "3f7a6954e813bc3ff12b40883dc29dfa",
-      "installTo": "mpv",
-      "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/mpv-runtime.zip",
-      "md5": "05edb1cd877840ea9b02fd8f6bc2d537",
-      "size": 48696683,
-      "notes": "0.42.0：视频壁纸和预览用的播放引擎。"
-    },
-    {
-      "id": "teal",
-      "name": "暗夜深青",
-      "description": "深青色的暗色配色。",
-      "author": "Dimensional Radio",
-      "version": "1.0.0",
-      "kind": "theme",
-      "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
-      "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/theme-teal.zip",
-      "md5": "16245f91dee1cb87e866e0415e9a963f",
-      "size": 401
-    },
-    {
-      "id": "violet",
-      "name": "暗夜紫罗兰",
-      "description": "紫色的暗色配色。",
-      "author": "Dimensional Radio",
-      "version": "1.0.0",
-      "kind": "theme",
-      "homepage": "https://github.com/Gorden-86/DimensionalRadio-Plugins",
-      "downloadUrl": "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/theme-violet.zip",
-      "md5": "2a95c17cce8dfa731c9a5522e96db4fe",
-      "size": 402
-    }
-  ]
+    "version":  3,
+    "plugins":  [
+                    {
+                        "id":  "bilibili",
+                        "name":  "哔哩哔哩视频源",
+                        "description":  "搜索 B 站视频，支持分 P 预览下载与清晰度重下。登录后可取 720P 以上。",
+                        "author":  "Dimensional Radio",
+                        "version":  "1.1.3",
+                        "kind":  "wallpaper",
+                        "license":  "Apache-2.0",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "file":  "DimensionalRadio.Plugins.Bilibili.dll",
+                        "fileMd5":  "af89ce4f635122428bf6f29b0e403e19",
+                        "deps":  [
+                                     {
+                                         "file":  "Microsoft.Win32.SystemEvents.dll",
+                                         "md5":  "52c8b8b9b9042e81ac37425279af8080"
+                                     },
+                                     {
+                                         "file":  "Microsoft.Windows.SDK.NET.dll",
+                                         "md5":  "a00b91c2e00b89e387705af95b72bd6e"
+                                     },
+                                     {
+                                         "file":  "QRCoder.dll",
+                                         "md5":  "50f3c4e1f42753ed72d07138ac9b7a73"
+                                     },
+                                     {
+                                         "file":  "System.Drawing.Common.dll",
+                                         "md5":  "916949ef1ba93758bd98d58a6b278092"
+                                     },
+                                     {
+                                         "file":  "WinRT.Runtime.dll",
+                                         "md5":  "edb1f8d15fe41838cd449141187ae032"
+                                     }
+                                 ],
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/bilibili-plugin.zip",
+                        "md5":  "5c87b4e4feffd7f265e3300e120ece03",
+                        "size":  6493540,
+                        "notes":  "1.1.3：支持已下载视频按清晰度重下；补齐使用协议与隐私政策声明及免责注脚。",
+                        "recommended":  true,
+                        "termsOfUse":  "- 本插件为非官方第三方辅助工具，仅响应用户主动发起的搜索、预览与本地缓存操作。\n- 视频及相关内容版权归原作者及哔哩哔哩所有，仅供个人学习与本地桌面美化使用，请遵守哔哩哔哩用户协议及著作权相关法律法规。",
+                        "privacyPolicy":  "- **网络请求**：响应你主动发起的操作访问哔哩哔哩接口（视频搜索、视频信息、分P与流地址获取、扫码登录轮询）。\n- **登录凭据**：扫码登录或手动填入的 Cookie 仅保存在本机，仅用于向哔哩哔哩请求你自己的数据，不会发送给任何其他服务器。\n- **本地缓存**：下载的视频仅保存在你指定的本地目录。对应网络请求受哔哩哔哩隐私政策约束。"
+                    },
+                    {
+                        "id":  "lyrics",
+                        "name":  "在线歌词",
+                        "description":  "按歌名和歌手找歌词，支持 Apple 逐字、网易云、QQ 音乐、酷狗和 LRCLIB。",
+                        "author":  "Dimensional Radio",
+                        "version":  "1.4.1",
+                        "kind":  "lyrics",
+                        "license":  "Apache-2.0",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "file":  "DimensionalRadio.Plugins.Lyrics.dll",
+                        "fileMd5":  "8e35b46d4c7b424e84c363c1e7500f0d",
+                        "deps":  [
+                                     {
+                                         "file":  "ChineseConverter.dll",
+                                         "md5":  "dd890dd2f1a46c36615ae03cb8ac5168"
+                                     },
+                                     {
+                                         "file":  "ICSharpCode.SharpZipLib.dll",
+                                         "md5":  "900bf2b7812788efb97eb6b1b63814a0"
+                                     },
+                                     {
+                                         "file":  "Lyricify.Lyrics.Helper.dll",
+                                         "md5":  "5a30c2d77798db65d75e021d3129c78d"
+                                     },
+                                     {
+                                         "file":  "Microsoft.Windows.SDK.NET.dll",
+                                         "md5":  "a00b91c2e00b89e387705af95b72bd6e"
+                                     },
+                                     {
+                                         "file":  "Newtonsoft.Json.dll",
+                                         "md5":  "adf3e3eecde20b7c9661e9c47106a14a"
+                                     },
+                                     {
+                                         "file":  "WinRT.Runtime.dll",
+                                         "md5":  "edb1f8d15fe41838cd449141187ae032"
+                                     }
+                                 ],
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyrics-plugin.zip",
+                        "md5":  "141dff006b83b222d33723f09af4ddf4",
+                        "size":  7150370,
+                        "notes":  "1.4.1：修复日文歌词被繁体转简体误伤汉字的问题；补齐使用协议与隐私政策声明。",
+                        "recommended":  true,
+                        "termsOfUse":  "- 本插件仅按当前播放曲目在线检索歌词用于本地实时展示，不提供音视频下载或再分发。\n- 歌词内容来源于对应第三方平台及公共歌词库，版权归原权利人所有，仅供个人学习与桌面欣赏使用。",
+                        "privacyPolicy":  "- **网络请求**：切歌时将正在播放曲目的歌名、歌手、专辑名与时长发送到你在设置中启用的公开歌词接口（Apple 曲库 / lrc.red、网易云音乐、QQ 音乐、酷狗音乐、LRCLIB）以检索歌词。\n- **数据范围**：请求仅包含曲目元数据，不携带你的个人身份信息；对应请求受各第三方服务商的隐私政策约束。"
+                    },
+                    {
+                        "id":  "local-lyrics",
+                        "name":  "本地歌词",
+                        "description":  "从本地目录自动匹配 LRC / ASS / SRT 歌词文件，支持多目录扫描与手动导入。",
+                        "author":  "Dimensional Radio",
+                        "version":  "1.0.0",
+                        "kind":  "lyrics",
+                        "license":  "Apache-2.0",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "file":  "DimensionalRadio.Plugins.LocalLyrics.dll",
+                        "fileMd5":  "1ae61d8d096060e69915672e8b6cbad2",
+                        "deps":  [
+                                     {
+                                         "file":  "ChineseConverter.dll",
+                                         "md5":  "dd890dd2f1a46c36615ae03cb8ac5168"
+                                     },
+                                     {
+                                         "file":  "ICSharpCode.SharpZipLib.dll",
+                                         "md5":  "900bf2b7812788efb97eb6b1b63814a0"
+                                     },
+                                     {
+                                         "file":  "Lyricify.Lyrics.Helper.dll",
+                                         "md5":  "5a30c2d77798db65d75e021d3129c78d"
+                                     },
+                                     {
+                                         "file":  "Microsoft.Windows.SDK.NET.dll",
+                                         "md5":  "a00b91c2e00b89e387705af95b72bd6e"
+                                     },
+                                     {
+                                         "file":  "Newtonsoft.Json.dll",
+                                         "md5":  "adf3e3eecde20b7c9661e9c47106a14a"
+                                     },
+                                     {
+                                         "file":  "WinRT.Runtime.dll",
+                                         "md5":  "edb1f8d15fe41838cd449141187ae032"
+                                     }
+                                 ],
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/locallyrics-plugin.zip",
+                        "md5":  "f70f61f4f2bc916265fdf811853bb0a9",
+                        "size":  7115285,
+                        "notes":  "1.0.0：首个版本。支持本地多目录扫描匹配与 ASS / SRT / LRC 字幕导入。"
+                    },
+                    {
+                        "id":  "lyrics-panel",
+                        "name":  "歌词面板",
+                        "description":  "在桌面上铺一块多行歌词，苹果风排版，有逐字时间轴时逐字点亮。",
+                        "author":  "Dimensional Radio",
+                        "version":  "1.1.2",
+                        "kind":  "plugin",
+                        "license":  "Apache-2.0",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "file":  "DimensionalRadio.Plugins.LyricsPanel.dll",
+                        "fileMd5":  "bd36a25f7921917986a61cf5c6c083b8",
+                        "deps":  [
+
+                                 ],
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyricspanel-plugin.zip",
+                        "md5":  "35ed2d6a6738de2be7e533ce1e4ce870",
+                        "size":  32345,
+                        "notes":  "1.1.2：新增「固定于桌面」；纯逐行歌词改回整行高亮，不再伪造逐字动画。",
+                        "recommended":  true
+                    },
+                    {
+                        "id":  "media-card",
+                        "name":  "媒体卡片",
+                        "description":  "桌面音乐小组件，展示封面、播控、进度条、实时歌词与频谱律动，支持多配色与透明反色。",
+                        "author":  "Dimensional Radio",
+                        "version":  "1.0.0",
+                        "kind":  "plugin",
+                        "license":  "Apache-2.0",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "file":  "DimensionalRadio.Plugins.MediaCard.dll",
+                        "fileMd5":  "b76f0f8f9985b0d14db552b041d2ab29",
+                        "deps":  [
+
+                                 ],
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/mediacard-plugin.zip",
+                        "md5":  "d085107feade6ff94ba596d549be108d",
+                        "size":  39878,
+                        "notes":  "1.0.0：首个版本。支持多种配色与透明自动反色、沉浸波形、固定于桌面与纯逐行整句高亮。",
+                        "recommended":  true
+                    },
+                    {
+                        "id":  "dynamic-weather",
+                        "name":  "动态天气",
+                        "description":  "桌面动态天气挂件，实时粒子动效、拖拽惯性与音乐节拍联动，支持国内自动定位与中文城市预报。",
+                        "author":  "Gorden",
+                        "version":  "1.0.0",
+                        "kind":  "plugin",
+                        "license":  "Apache-2.0",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "file":  "DimensionalRadio.Plugins.DynamicWeather.dll",
+                        "fileMd5":  "e27eed2bc4762f484cc420514a799ccd",
+                        "deps":  [
+
+                                 ],
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/dynamicweather-plugin.zip",
+                        "md5":  "d5c974abdfcd108a0e5000cef2b1c895",
+                        "size":  43290,
+                        "notes":  "1.0.0：首个版本。支持昼夜与纯透明反色、右键效果预览、音乐节拍联动与固定于桌面。",
+                        "recommended":  true,
+                        "termsOfUse":  "- 气象、空气质量与地理编码数据由 Open-Meteo.com 提供（CC BY 4.0），预报信息仅供参考。",
+                        "privacyPolicy":  "- **定位请求**：城市设为「自动」或留空时，会向第三方 IP 定位接口（useragentinfo / IPIP.NET / ipwho.is）查询当前公网 IP 对应的城市级位置；若手动填写城市名，则不会发起 IP 定位请求。\n- **天气请求**：仅将城市经纬度发送到 Open-Meteo 公开接口获取实时天气、未来预报与空气质量数据，不上传任何个人身份信息。\n- **本地缓存**：定位结果与天气数据仅缓存在本机，受对应第三方服务商的隐私政策约束。"
+                    },
+                    {
+                        "id":  "system-monitor",
+                        "name":  "性能监视器",
+                        "description":  "零管理员权限 CPU/GPU/内存/网速实时监控挂件，60 秒峰值曲线、多形态与跟随封面配色。",
+                        "author":  "Gorden",
+                        "version":  "1.0.0",
+                        "kind":  "plugin",
+                        "license":  "Apache-2.0",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "file":  "DimensionalRadio.Plugins.SystemMonitor.dll",
+                        "fileMd5":  "ced6bc62cae33dee3e0b200c1caa673a",
+                        "deps":  [
+
+                                 ],
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/systemmonitor-plugin.zip",
+                        "md5":  "4c209cdae4d0a570919e02d3ae673e30",
+                        "size":  30043,
+                        "notes":  "1.0.0：首个版本。支持四种形态布局、跟随封面配色、60 秒峰值保持线与固定于桌面。"
+                    },
+                    {
+                        "id":  "lyricsoffset",
+                        "name":  "歌词偏移",
+                        "description":  "桌面歌词快慢不对时整体调偏移，数据层平移，所有歌词显示一起生效。",
+                        "author":  "Dimensional Radio",
+                        "version":  "1.0.1",
+                        "kind":  "plugin",
+                        "license":  "Apache-2.0",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "file":  "DimensionalRadio.Plugins.LyricsOffset.dll",
+                        "fileMd5":  "f0892c9694d5286b5ad6aafe03fed59c",
+                        "deps":  [
+
+                                 ],
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyricsoffset-plugin.zip",
+                        "md5":  "094d1ee7c6da2f420a5c4a64a947cf58",
+                        "size":  12545,
+                        "notes":  "1.0.1：新增「固定于桌面」选项与右键快捷切换。"
+                    },
+                    {
+                        "id":  "spectrum",
+                        "name":  "桌面频谱",
+                        "description":  "在桌面上摆一条实时音频频谱。",
+                        "author":  "Dimensional Radio",
+                        "version":  "1.0.5",
+                        "kind":  "plugin",
+                        "license":  "Apache-2.0",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "file":  "DimensionalRadio.Plugins.Spectrum.dll",
+                        "fileMd5":  "2ef7b3936ca20e11ec9444a7c953c4cf",
+                        "deps":  [
+
+                                 ],
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/spectrum-plugin.zip",
+                        "md5":  "d351ff8ff296288d6923e5245a17b5aa",
+                        "size":  29000,
+                        "notes":  "1.0.5：新增「固定于桌面」选项与右键快捷切换。"
+                    },
+                    {
+                        "id":  "nixie-clock",
+                        "name":  "辉光管时钟",
+                        "description":  "桌面上的辉光管时钟与世界线变动率演示。",
+                        "author":  "Dimensional Radio",
+                        "version":  "1.1.3",
+                        "kind":  "plugin",
+                        "license":  "Apache-2.0",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "file":  "DimensionalRadio.Plugins.NixieClock.dll",
+                        "fileMd5":  "e8b3f87d6142bec637c0722304dc868e",
+                        "deps":  [
+
+                                 ],
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
+                        "md5":  "94e26932815db8ab5cf9dab7f514eebe",
+                        "size":  787249,
+                        "notes":  "1.1.3：新增「固定于桌面」选项；变动率提示音新增「无声」选项。"
+                    },
+                    {
+                        "id":  "mpv",
+                        "name":  "libmpv",
+                        "description":  "视频壁纸和预览用的播放引擎。",
+                        "author":  "mpv.io",
+                        "version":  "0.42.0",
+                        "kind":  "runtime",
+                        "homepage":  "https://mpv.io/",
+                        "file":  "libmpv-2.dll",
+                        "fileMd5":  "3f7a6954e813bc3ff12b40883dc29dfa",
+                        "installTo":  "mpv",
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/mpv-runtime.zip",
+                        "md5":  "05edb1cd877840ea9b02fd8f6bc2d537",
+                        "size":  48696683,
+                        "notes":  "0.42.0：视频壁纸和预览用的播放引擎。"
+                    },
+                    {
+                        "id":  "teal",
+                        "name":  "暗夜深青",
+                        "description":  "深青色的暗色配色。",
+                        "author":  "Dimensional Radio",
+                        "version":  "1.0.0",
+                        "kind":  "theme",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/theme-teal.zip",
+                        "md5":  "16245f91dee1cb87e866e0415e9a963f",
+                        "size":  401
+                    },
+                    {
+                        "id":  "violet",
+                        "name":  "暗夜紫罗兰",
+                        "description":  "紫色的暗色配色。",
+                        "author":  "Dimensional Radio",
+                        "version":  "1.0.0",
+                        "kind":  "theme",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/theme-violet.zip",
+                        "md5":  "2a95c17cce8dfa731c9a5522e96db4fe",
+                        "size":  402
+                    }
+                ]
 }

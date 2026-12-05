@@ -2,8 +2,8 @@
 
 次元电台的插件 = 一个实现 `IRadioPlugin` 能力接口的 .NET 类库。引用这个 SDK 包，写完打包成 zip，就能被主程序加载。
 
-- SDK 包：本目录的 `DimensionalRadio.Plugin.Abstractions.1.3.4.nupkg`
-- 契约版本：1（契约号和包版本是两回事：契约是协议，包是工具；契约改了包就升一位）
+- SDK 包：本目录的 `DimensionalRadio.Plugin.Abstractions.1.4.0.nupkg`
+- 契约版本：1（契约号和包版本是两回事：契约是协议，包是工具；1.4.0 均为非破坏性扩展，旧插件无需重编）
 - 接口逐条参考（成员签名、触发时机、数据记录、预留扩展点）：[API.md](API.md)
 
 ## 快速开始
@@ -21,7 +21,7 @@
        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
      </PropertyGroup>
      <ItemGroup>
-       <PackageReference Include="DimensionalRadio.Plugin.Abstractions" Version="1.3.4" />
+       <PackageReference Include="DimensionalRadio.Plugin.Abstractions" Version="1.4.0" />
      </ItemGroup>
    </Project>
    ```
@@ -55,25 +55,27 @@
 | `ILyricsImporter` | 把本地字幕文件（ASS、SRT、LRC…）解析成歌词 | 正在播放页「导入字幕」，按声明的扩展名路由 |
 | `ILyricsTimingPlugin` | 给歌词时间轴整体加减偏移 | 宿主每帧读 `OffsetSeconds`，在歌词入库前平移，所有显示一起生效 |
 | `IVideoSourcePlugin` | 搜索视频、下载成文件 | 场景页的视频源、下载建场景 |
-| `IVideoPanelPlugin` | 在视频源基础上加列分 P、预览地址、按集下载 | 选片面板（检测不到就退化成整条下载） |
+| `IVideoPanelPlugin` | 在视频源基础上加列分 P、预览地址、按集下载、按清晰度重下 | 选片面板与设置页视频管理（检测不到就退化成整条下载） |
 | `ILoginPlugin` | 生成二维码、轮询扫码状态 | 设置页的「扫码登录」按钮 |
 | `IDesktopPanelPlugin` | 往桌面摆常驻装饰窗（频谱、氛围灯这类） | 启动、重载、设置保存后调 `RefreshPanel`，摆不摆插件自己定 |
 | `ILockablePanelPlugin` | 面板窗口纳入宿主窗口注册表，支持「锁定全部挂件」下发 | 托盘菜单的挂件管理；面板点锁后宿主自动收到通报 |
 | `ILyricsPanelPlugin` | 歌词显示面板：宿主每帧推进度，插件自己画多行/逐字/动画 | 官方 `lyrics-panel`；桌面歌词卡收起也照推帧 |
 | `IOpenSourcePlugin` | 声明插件引入的第三方开源库 | 设置页「开源许可」弹窗的「插件使用的开源项目」分组 |
+| `ILegalNoticePlugin` | 声明插件的隐私政策与使用协议（Markdown，可选） | 已安装时动态汇总进主程序「隐私政策」，并在插件设置页底部提供查看按钮 |
 
 可选接口不需要全实现：`IVideoPanelPlugin` 继承自 `IVideoSourcePlugin`，实现了它主程序自动升级成面板模式。
 
 ### 桌面挂件推荐配置
 
-桌面挂件建议按这套来，和官方频谱、时钟一致：
+桌面挂件建议按这套来，和官方频谱、时钟、媒体卡片、天气、性能监视器一致：
 
 - 实现 `ILockablePanelPlugin`，把窗口交给宿主注册表，托盘「锁定全部挂件」才罩得住。
-- 有透明空白区的，再加「点击穿透」：只在锁定且没开背景板时生效，空白透给桌面，锁钮保留可点。
-- `clickThrough` 设置放顶层，默认关；锁钮右键菜单负责开关，别让用户只能去设置页。
+- 加入「固定于桌面」（`pinToDesktop`）：贴在桌面底层（`HWND_BOTTOM`），不遮挡其他应用窗口，开启时通过 `ShowWhen="pinToDesktop=false"` 自动收起「窗口置顶」。
+- 有透明空白区的，再加「点击穿透」：只在锁定且无底框/透明配色时生效，空白透给桌面，锁钮保留可点。
+- 纯透明模式建议按屏幕桌面亮度自动反色（浅底用深墨字 + 纯白柔光晕，暗底用白字 + 柔和深色投影）。
 - 没有锁钮的面板先别做整窗穿透，否则锁定后用户只能去设置页或托盘解锁。
 
-完整示例、`PanelClickThrough` 代码和接入坑见 `API.md` 的「点击穿透推荐实现」。
+完整示例、`PanelClickThrough` / `PanelDesktopPin` 代码和接入坑见 `API.md` 的「桌面挂件推荐实现」。
 
 ## 歌词源：广播怎么收、词怎么交
 
@@ -121,11 +123,15 @@ public sealed class MyLyricsPlugin : ILyricsPlugin
   **引入第三方开源库必须声明**：实现 `IOpenSourcePlugin`，把库名、版本、协议、主页、用途一条一条列进
   `OpenSourceNotices`，宿主汇总进开源许可列表（按插件分组标注）。字段说明和完整 `OssNotice` 示例见 `API.md` 的「IOpenSourcePlugin」一节；SDK 包和系统运行时不用声明。
 - **声明设置项**：`Settings` 里列出来，宿主照着画设置页，值持久化由宿主负责。
-  类型有文本、开关、下拉（Choice）、颜色（Color，宿主渲染成调色板）；
+  类型有文本（`Text`）、开关（`Flag`）、下拉（`Choice`）、颜色（`Color`，调色板）和多目录选择（`Folders`）；
   项可以带 `Group` 收进抽屉、`ShowWhen="key=值"` 做条件显示（选了自定义才亮出调色板这类）。
+  另外宿主已为**所有插件**在设置页标题行统一提供启用/停用总开关；如需在设置页最底部声明数据来源或免责声明，可在程序集上打 `[assembly: AssemblyMetadata("PluginFooter", "...")]`。
 - **读自己的设置**：`IPluginContext.GetSetting(key)`，没配过返回默认值；`SetSetting` 直接写回，
   宿主负责落盘和同步设置页控件（桌面面板上的锁钮、右键菜单就靠它）。
-- **拿播放上下文**：`IPluginContext.GetCoverImage()` 拿当前封面字节、`GetThemeAccent()` 拿程序强调色。
+- **拿播放与音频上下文**：
+  - `GetCoverImage()` 拿当前封面字节、`GetCoverAccent()` 拿宿主统一提取的封面主强调色 hex、`GetThemeAccent()` 拿程序强调色；
+  - `GetPlayback()` 拿当前曲目与实时进度快照、`SendMediaCommand(...)` 下发播控与拖动进度指令；
+  - `ReadAudioSpectrum(Span<float>)` 读宿主共享的 WASAPI 回环实时频谱电平（0–1，多插件复用同一份 FFT，零额外采集开销）。
 - **写日志**：`IPluginContext.Log(message)`，落在主程序日志里，带插件 Id 前缀。
 
 生命周期四步：加载（MD5 + 契约声明都过关）→ `Initialize(context)` 调一次 → 之后宿主按接口按需调方法 → 卸载/更新的收尾流程中 `Shutdown()` 被调用，然后整个加载上下文被回收。`Shutdown` 带默认空实现，没有要清理的资源可以不实现；实现了就把窗口、计时器、后台任务收干净，且不得依赖它只被调用一次，重复调用不能出错。禁用桌面面板插件走的是 `RefreshPanel`（开关关掉后再调的那次就是收走窗口的信号），宿主退出不保证调 `Shutdown`，别拿它当存盘时机。
@@ -169,6 +175,7 @@ D:\...\DimensionalRadio\scripts\pack-plugin.ps1 `
 | kind | 显示 | 装到哪 |
 |---|---|---|
 | `wallpaper` | 壁纸源 | 插件目录，实现 `IVideoSourcePlugin` |
+| `work` | 作品源 | 作品包（内置或外部作品/曲目数据），不参与 DLL 加载 |
 | `lyrics` | 歌词源 | 插件目录，实现 `ILyricsPlugin` / `ILyricsImporter` |
 | `plugin` | 扩展功能 | 插件目录，桌面面板等其余能力 |
 | `theme` | 样式包 | 主题目录，纯 JSON 不是 DLL |

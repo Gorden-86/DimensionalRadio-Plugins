@@ -1,6 +1,6 @@
 # 插件接口参考
 
-全部接口定义在 `DimensionalRadio.Plugin.Abstractions`（契约 v1）。本文按"你必须实现 → 按需实现 → 宿主给你什么 → 数据长什么样 → 预留扩展点"排序，每条接口列成员签名和触发时机。
+全部接口定义在 `DimensionalRadio.Plugin.Abstractions`（SDK v1.4.0 / 契约 v1）。本文按"你必须实现 → 按需实现 → 宿主给你什么 → 数据长什么样 → 预留扩展点"排序，每条接口列成员签名和触发时机。
 
 ## 一、基座：IRadioPlugin（必须实现）
 
@@ -12,6 +12,9 @@
 | `Name` | `string` | 显示名称 |
 | `Description` | `string` | 一句话说明，显示在插件中心卡片 |
 | `Version` | `string` | 插件版本，跟程序集版本和清单 `version` 对齐 |
+| `Author` | `string` | （可选，默认空）作者名；留空时宿主回退读程序集 `Authors/Company` |
+| `Copyright` | `string` | （可选，默认空）版权声明（如 `© 2026 Author`）；留空时回退读程序集 `Copyright` |
+| `Homepage` | `string` | （可选，默认空）项目主页 URL；留空时回退读 `AssemblyMetadata("PluginHomepage")` |
 | `Settings` | `IReadOnlyList<PluginSetting>` | 设置项声明，空数组表示不需要配置 |
 | `Initialize(IPluginContext context)` | `void` | 加载完成后宿主调一次，在这里拿上下文、初始化自己 |
 | `Shutdown()` | `void` | 卸载、重载流程中宿主调用，收尾用。带默认空实现，没有要清理的资源可以不实现 |
@@ -35,6 +38,7 @@
 |---|---|---|
 | `PluginContractAttribute`（契约版本声明） | 跟 SDK 包走 | 升级 SDK 包自动更新；程序集特性，SDK build targets 自动注入，不要自己 `new` |
 | `AssemblyMetadata("PluginLicense")` | `MIT` | csproj 写 `<PluginLicense>Apache-2.0</PluginLicense>` |
+| `AssemblyMetadata("PluginFooter")` | 无 | 可选：在代码顶部写 `[assembly: AssemblyMetadata("PluginFooter", "...")]`，宿主会在该插件设置卡片最底部单独起行渲染（支持 `\n` 换行），适合标明数据来源或免责声明 |
 | `AssemblyCompany`（作者） | 无 | csproj 写 `<Authors>你的名字</Authors>` |
 
 ## 二、能力接口（按需实现，可选接口不牵动契约版本）
@@ -133,6 +137,8 @@ HTTP 下载本身也是插件自己的事（宿主不代下载），带自己的
 | `GetPartsAsync` | `Task<IReadOnlyList<SourcePart>> (SourceVideo, CancellationToken)` | 选片面板列分 P |
 | `GetPreviewUrlAsync` | `Task<string?> (SourceVideo, SourcePart, CancellationToken)` | 下载前预览；返回能直接丢给播放器的带声音地址，不落盘 |
 | `DownloadPartAsync` | `Task<DownloadedVideo> (SourceVideo, SourcePart, string targetDirectory, IProgress<double>?, CancellationToken)` | 按集下载 |
+| `CanRedownload` | `bool (string localPath)` | （可选，默认 `false`）判断是否认领某本地视频文件，支持在设置页「空间 → 视频管理」里按清晰度重下 |
+| `RedownloadQualityAsync` | `Task<DownloadedVideo?> (string localPath, string quality, IProgress<double>?, CancellationToken)` | （可选，默认返回 `null`）按指定清晰度（如 `1080P`、`720P`、`480P`）重新下载并替换原文件 |
 
 实现了它宿主自动升级成面板模式；检测不到就退化成整条下载。
 
@@ -382,6 +388,19 @@ private bool HitLockButton(Point point)
 - **背景板关掉才透**。有背景板时整块都是视觉控件，透掉后右键菜单和空白拖拽都找不到入口。
 - **不要用 `WM_NCHITTEST` + `HTTRANSPARENT` 替代**。它只在同线程内递，桌面别的进程收不到，实测不可靠。
 
+### 固定于桌面推荐实现（全部桌面挂件建议加入）
+
+桌面挂件通常有两种常用摆放层级：**置顶浮窗**或**固定于桌面底层**（贴在壁纸上方、所有工作窗口之下，绝不遮挡浏览器或游戏）。
+
+1. 设置项声明 `pinToDesktop`（默认关），并给 `topmost` 加上 `ShowWhen: "pinToDesktop=false"`，开启固定于桌面时自动收起置顶开关避免冲突：
+
+```csharp
+new("pinToDesktop", "固定于桌面", "贴在桌面底层，不遮挡其他窗口", PluginSettingType.Flag, "false"),
+new("topmost", "窗口置顶", "", PluginSettingType.Flag, "true", null, null, null, "pinToDesktop=false"),
+```
+
+2. 实现方式：在 `SourceInitialized` 挂 `WM_WINDOWPOSCHANGING` hook，开启时把 `WindowPos.HwndInsertAfter` 强制改为 `HWND_BOTTOM (1)` 并附带 `SWP_NOACTIVATE`，同时置 `Topmost = false` 并调一次 `SetWindowPos(handle, HWND_BOTTOM, ..., SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)`。这样无论点击还是切窗都不会把挂件抬到工作窗口前面。
+
 ### ILyricsPanelPlugin —— 歌词显示面板（继承 IDesktopPanelPlugin，可选升级）
 
 | 成员 | 签名 | 触发时机 |
@@ -436,6 +455,34 @@ public sealed class MySpectrumPlugin : IRadioPlugin, IOpenSourcePlugin
 | `Url` | 项目主页或源码仓库 |
 | `Usage` | 一句话说这个库在插件里干什么，别写“使用了该库”这种空话 |
 
+### ILegalNoticePlugin —— 隐私政策与使用协议（可选）
+
+| 成员 | 签名 | 触发时机 |
+|---|---|---|
+| `PrivacyPolicy` | `string?`（默认 `null`） | 宿主在「设置 → 关于 → 隐私政策」末尾动态汇总已安装插件的隐私声明，并在插件设置页底部显示「隐私政策」按钮 |
+| `TermsOfUse` | `string?`（默认 `null`） | 宿主在插件设置页底部显示「使用协议」按钮 |
+
+两个属性均支持 Markdown，返回 `null` 或空白表示不声明该项；不涉及联网或数据处理的纯本地插件完全可以不实现此接口。
+
+```csharp
+public sealed class MyOnlinePlugin : IRadioPlugin, ILegalNoticePlugin
+{
+    public string PrivacyPolicy =>
+        """
+        - **网络请求**：将当前查询关键词发送到示例公开接口，不携带个人身份信息。
+        - **本地缓存**：结果仅保存在本机。
+        """;
+
+    public string TermsOfUse =>
+        """
+        - 本插件为第三方辅助工具，数据版权归对应平台及原作者所有，仅供个人学习与欣赏使用。
+        """;
+}
+```
+
+- **已安装后生效**：主程序只会在插件加载后将其 `PrivacyPolicy` 拼进隐私政策弹窗，卸载后自动移除。
+- **安装前弹窗确认**：安装前插件 DLL 尚未下载，若需在用户点击「安装」时弹窗请用户阅读并同意，请在仓库清单 `plugins.json` 的对应条目中同时填写可选字段 `termsOfUse` / `privacyPolicy`（同样支持 Markdown）；未填写的插件直接安装不弹窗。
+
 ## 三、宿主给你的能力：IPluginContext
 
 `Initialize` 时由宿主提供。它是插件与宿主之间**公开的 API 通道**：插件应通过它访问宿主提供的功能，不应依赖宿主内部实现或未公开接口。
@@ -445,7 +492,11 @@ public sealed class MySpectrumPlugin : IRadioPlugin, IOpenSourcePlugin
 | `GetSetting` | `string (string key)` | 读本插件某设置项当前值；没配过返回默认值 |
 | `SetSetting` | `void (string key, string value)` | 写本插件设置项：宿主负责进内存、落盘、同步设置页控件，写完喊插件重走一遍（桌面面板重摆）。给面板上直接改设置的入口用（锁钮、右键菜单） |
 | `GetCoverImage` | `byte[]? ()` | 当前播放封面原始字节（PNG/JPEG），没在播返回 null |
+| `GetCoverAccent` | `string? ()` | （v1.4.0 新增）当前播放封面的主强调色 hex（如 `#8BB4F6`），由宿主按直方图统一提取并缓存；无封面或旧宿主返回 null |
 | `GetThemeAccent` | `string ()` | 主程序当前配色的强调色，带 # 的 hex（如 `#7DD3FC`） |
+| `GetPlayback` | `PlaybackInfo? ()` | （v1.4.0 新增）当前播放快照（曲名、歌手、专辑、进度与总时长）；无会话或旧宿主返回 null |
+| `SendMediaCommand` | `void (MediaCommand command, double? seekSeconds = null)` | （v1.4.0 新增）向当前系统媒体会话下发播控指令（`PlayPause` / `Previous` / `Next` / `Seek`） |
+| `ReadAudioSpectrum` | `bool (Span<float> destination)` | （v1.4.0 新增）读取系统默认输出设备的实时音频频谱电平（0–1），按对数频率划分为 `destination.Length` 个频段；宿主按需启停并多插件共享同一份 FFT 结果，有有效音频信号返回 `true`，静音或旧宿主返回 `false` |
 | `Log` | `void (string message)` | 写主程序日志，带插件 Id 前缀 |
 
 ### 异常与日志
@@ -488,11 +539,13 @@ throw new PluginException("这个字幕文件里没有可用的歌词行");
 | `LyricBackground` | Text, Words | 背景和声：主行下面单独一行小字，Words 是它自己的逐字时间，为空说明只对到行级 |
 | `LyricWord` | Start, End, Text | 逐字的一片；Words 为空说明整行只对到行级 |
 | `LyricsPanelFrame` | Playing, HasTrack, Document?, LineIndex, Position, Elapsed | 歌词面板的一帧快照，见 `ILyricsPanelPlugin` |
+| `PlaybackInfo` | HasSession, IsPlaying, Title, Artist, Album, PositionSeconds, DurationSeconds | 当前播放曲目快照，由 `IPluginContext.GetPlayback()` 返回 |
+| `MediaCommand` | PlayPause / Previous / Next / Seek | 播控指令枚举，配合 `IPluginContext.SendMediaCommand` 使用 |
 | `OssNotice` | Name, Version, License, Url, Usage | 一条开源致谢 |
 
 ## 五、设置项模型（PluginSetting）
 
-值统一按字符串存，宿主按 `Type` 渲染控件：`Text` 文本框、`Flag` 开关、`Choice` 下拉（配 `Choices`）、`Color` 调色板（宿主画色块按钮 + 取色窗）。
+值统一按字符串存，宿主按 `Type` 渲染控件：`Text` 文本框、`Flag` 开关、`Choice` 下拉（配 `Choices`）、`Color` 调色板（宿主画色块按钮 + 取色窗）、`Folders` 多目录列表（支持添加多个本地目录与逐项移除，以分号/换行持久化）。
 
 | 参数 | 说明 |
 |---|---|
