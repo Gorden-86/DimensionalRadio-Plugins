@@ -1,9 +1,23 @@
-# Dimensional Radio 插件清单
+<div align="center">
 
-次元电台（Dimensional Radio）读取本仓库的 [`plugins.json`](plugins.json)，在「插件中心」里列出、下载和安装插件。
-下载插件包会校验 MD5；安装后加载前会再核一次文件 MD5 和契约声明。
+<img src="assets/app-logo.png" width="108" height="108" alt="次元电台 Logo" />
 
-当前清单 `version` 是 3，SDK 包 1.4.1，契约版本 1。清单结构和字段含义见下文。
+# 次元电台插件仓库 · Dimensional Radio Plugins
+
+**为次元电台打造的官方扩展、桌面挂件与主题样式包生态。**
+
+主程序读取本仓库的 [`plugins.json`](plugins.json) 展示、下载与校验插件包；所有插件与依赖均经过 MD5 与契约版本双重核验。
+
+[![SDK](https://img.shields.io/badge/SDK-v1.4.1-6E78FF?style=flat-square)](sdk/README.md)
+[![Contract](https://img.shields.io/badge/contract-v1-5AB8FF?style=flat-square)](sdk/API.md)
+[![Manifest](https://img.shields.io/badge/manifest-v3-8B5CF6?style=flat-square)](plugins.json)
+[![License](https://img.shields.io/badge/license-Apache--2.0-34D399?style=flat-square)](LICENSE)
+
+[主程序仓库](https://github.com/Gorden-86/DimensionalRadio) · [插件开发指南](sdk/README.md) · [SDK API 文档](sdk/API.md) · [样式包制作指南](themes/README.md) · [投稿指南](CONTRIBUTING.md)
+
+</div>
+
+---
 
 ## 开发插件
 
