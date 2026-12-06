@@ -1,6 +1,6 @@
 # 插件接口参考
 
-全部接口定义在 `DimensionalRadio.Plugin.Abstractions`（SDK v1.4.0 / 契约 v1）。本文按"你必须实现 → 按需实现 → 宿主给你什么 → 数据长什么样 → 预留扩展点"排序，每条接口列成员签名和触发时机。
+全部接口定义在 `DimensionalRadio.Plugin.Abstractions`（SDK v1.4.1 / 契约 v1）。本文按"你必须实现 → 按需实现 → 宿主给你什么 → 数据长什么样 → 预留扩展点"排序，每条接口列成员签名和触发时机。
 
 ## 一、基座：IRadioPlugin（必须实现）
 
@@ -155,7 +155,7 @@ HTTP 下载本身也是插件自己的事（宿主不代下载），带自己的
 
 | 成员 | 签名 | 触发时机 |
 |---|---|---|
-| `RefreshPanel` | `void ()` | 启动、插件重载、设置页保存之后宿主都调一次；宿主保证 UI 线程 |
+| `RefreshPanel` | `void ()` | 启动、插件重载、设置页保存、换歌以及主程序切换配色/样式包之后宿主都调一次；宿主保证 UI 线程 |
 
 插件自己读设置决定摆上桌面、收走还是按新参数重摆（桌面频谱就这么做的）。**禁用插件的收尾就发生在这里**：开关关掉后再调的 `RefreshPanel` 就是你收走窗口的信号，别等 `Shutdown`。
 
@@ -494,6 +494,7 @@ public sealed class MyOnlinePlugin : IRadioPlugin, ILegalNoticePlugin
 | `GetCoverImage` | `byte[]? ()` | 当前播放封面原始字节（PNG/JPEG），没在播返回 null |
 | `GetCoverAccent` | `string? ()` | （v1.4.0 新增）当前播放封面的主强调色 hex（如 `#8BB4F6`），由宿主按直方图统一提取并缓存；无封面或旧宿主返回 null |
 | `GetThemeAccent` | `string ()` | 主程序当前配色的强调色，带 # 的 hex（如 `#7DD3FC`） |
+| `GetThemePalette` | `ThemePalette? ()` | （v1.4.1 新增）主程序当前生效主题的完整色盘快照（明暗标记 + 底色/面板/文字/强调/边框），供桌面组件做「跟随程序主题」实时换装；换主题时宿主会自动广播 `RefreshPanel()`；旧宿主默认返回 null |
 | `GetPlayback` | `PlaybackInfo? ()` | （v1.4.0 新增）当前播放快照（曲名、歌手、专辑、进度与总时长）；无会话或旧宿主返回 null |
 | `SendMediaCommand` | `void (MediaCommand command, double? seekSeconds = null)` | （v1.4.0 新增）向当前系统媒体会话下发播控指令（`PlayPause` / `Previous` / `Next` / `Seek`） |
 | `ReadAudioSpectrum` | `bool (Span<float> destination)` | （v1.4.0 新增）读取系统默认输出设备的实时音频频谱电平（0–1），按对数频率划分为 `destination.Length` 个频段；宿主按需启停并多插件共享同一份 FFT 结果，有有效音频信号返回 `true`，静音或旧宿主返回 `false` |
@@ -539,6 +540,7 @@ throw new PluginException("这个字幕文件里没有可用的歌词行");
 | `LyricBackground` | Text, Words | 背景和声：主行下面单独一行小字，Words 是它自己的逐字时间，为空说明只对到行级 |
 | `LyricWord` | Start, End, Text | 逐字的一片；Words 为空说明整行只对到行级 |
 | `LyricsPanelFrame` | Playing, HasTrack, Document?, LineIndex, Position, Elapsed | 歌词面板的一帧快照，见 `ILyricsPanelPlugin` |
+| `ThemePalette` | IsLight, Background, Panel, PanelAlt, Text, Muted, Accent, Border | 主程序当前生效主题的色盘快照，由 `IPluginContext.GetThemePalette()` 返回，颜色均为带 `#` 的 hex |
 | `PlaybackInfo` | HasSession, IsPlaying, Title, Artist, Album, PositionSeconds, DurationSeconds | 当前播放曲目快照，由 `IPluginContext.GetPlayback()` 返回 |
 | `MediaCommand` | PlayPause / Previous / Next / Seek | 播控指令枚举，配合 `IPluginContext.SendMediaCommand` 使用 |
 | `OssNotice` | Name, Version, License, Url, Usage | 一条开源致谢 |

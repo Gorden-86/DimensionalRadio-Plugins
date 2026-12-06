@@ -2,8 +2,8 @@
 
 次元电台的插件 = 一个实现 `IRadioPlugin` 能力接口的 .NET 类库。引用这个 SDK 包，写完打包成 zip，就能被主程序加载。
 
-- SDK 包：本目录的 `DimensionalRadio.Plugin.Abstractions.1.4.0.nupkg`
-- 契约版本：1（契约号和包版本是两回事：契约是协议，包是工具；1.4.0 均为非破坏性扩展，旧插件无需重编）
+- SDK 包：本目录的 `DimensionalRadio.Plugin.Abstractions.1.4.1.nupkg`
+- 契约版本：1（契约号和包版本是两回事：契约是协议，包是工具；1.4.x 均为非破坏性扩展，旧插件无需重编）
 - 接口逐条参考（成员签名、触发时机、数据记录、预留扩展点）：[API.md](API.md)
 
 ## 快速开始
@@ -21,7 +21,7 @@
        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
      </PropertyGroup>
      <ItemGroup>
-       <PackageReference Include="DimensionalRadio.Plugin.Abstractions" Version="1.4.0" />
+       <PackageReference Include="DimensionalRadio.Plugin.Abstractions" Version="1.4.1" />
      </ItemGroup>
    </Project>
    ```
@@ -72,6 +72,7 @@
 - 实现 `ILockablePanelPlugin`，把窗口交给宿主注册表，托盘「锁定全部挂件」才罩得住。
 - 加入「固定于桌面」（`pinToDesktop`）：贴在桌面底层（`HWND_BOTTOM`），不遮挡其他应用窗口，开启时通过 `ShowWhen="pinToDesktop=false"` 自动收起「窗口置顶」。
 - 有透明空白区的，再加「点击穿透」：只在锁定且无底框/透明配色时生效，空白透给桌面，锁钮保留可点。
+- 卡片配色建议提供「跟随程序主题」选项，通过 `context.GetThemePalette()` 读取主程序当前明暗与整套色盘；主程序切配色或样式包时会自动广播 `RefreshPanel()`，挂件可实时同步换装。
 - 纯透明模式建议按屏幕桌面亮度自动反色（浅底用深墨字 + 纯白柔光晕，暗底用白字 + 柔和深色投影）。
 - 没有锁钮的面板先别做整窗穿透，否则锁定后用户只能去设置页或托盘解锁。
 
