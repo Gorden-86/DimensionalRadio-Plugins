@@ -2,6 +2,23 @@
     "version":  3,
     "plugins":  [
                     {
+                        "id":  "mpv",
+                        "name":  "libmpv",
+                        "description":  "视频壁纸和预览用的播放引擎。",
+                        "author":  "mpv.io",
+                        "version":  "0.42.0",
+                        "kind":  "runtime",
+                        "homepage":  "https://mpv.io/",
+                        "file":  "libmpv-2.dll",
+                        "fileMd5":  "3f7a6954e813bc3ff12b40883dc29dfa",
+                        "installTo":  "mpv",
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/mpv-runtime.zip",
+                        "md5":  "05edb1cd877840ea9b02fd8f6bc2d537",
+                        "size":  48696683,
+                        "notes":  "0.42.0：视频壁纸和预览用的播放引擎。",
+                        "recommended":  true
+                    },
+                    {
                         "id":  "bilibili",
                         "name":  "哔哩哔哩视频源",
                         "description":  "搜索 B 站视频，支持分 P 预览下载与清晰度重下。登录后可取 720P 以上。",
@@ -266,22 +283,6 @@
                         "md5":  "c771727470e7b4aca599aad18e1c2699",
                         "size":  787240,
                         "notes":  "1.1.3：新增「固定于桌面」选项；变动率提示音新增「无声」选项。"
-                    },
-                    {
-                        "id":  "mpv",
-                        "name":  "libmpv",
-                        "description":  "视频壁纸和预览用的播放引擎。",
-                        "author":  "mpv.io",
-                        "version":  "0.42.0",
-                        "kind":  "runtime",
-                        "homepage":  "https://mpv.io/",
-                        "file":  "libmpv-2.dll",
-                        "fileMd5":  "3f7a6954e813bc3ff12b40883dc29dfa",
-                        "installTo":  "mpv",
-                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/mpv-runtime.zip",
-                        "md5":  "05edb1cd877840ea9b02fd8f6bc2d537",
-                        "size":  48696683,
-                        "notes":  "0.42.0：视频壁纸和预览用的播放引擎。"
                     },
                     {
                         "id":  "teal",
