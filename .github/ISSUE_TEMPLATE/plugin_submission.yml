@@ -1,0 +1,48 @@
+name: 插件 / 样式包投稿
+description: 申请将你的开源插件或主题样式包收录到次元电台插件中心
+title: "[Submit]: "
+labels: ["submission"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 投稿类型
+      options:
+        - 桌面挂件 / 扩展插件 (plugin)
+        - 歌词源插件 (lyrics)
+        - 视频壁纸源插件 (wallpaper)
+        - 主题样式包 (theme)
+    validations:
+      required: true
+
+  - type: input
+    id: name
+    attributes:
+      label: 名称与 ID
+      placeholder: 例如：二次元天气挂件 (my-weather)
+    validations:
+      required: true
+
+  - type: input
+    id: repo
+    attributes:
+      label: 开源仓库地址
+      placeholder: https://github.com/yourname/your-plugin
+    validations:
+      required: true
+
+  - type: input
+    id: license
+    attributes:
+      label: 开源协议
+      placeholder: 例如 MIT / Apache-2.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 功能简介与预览截图
+      placeholder: 介绍功能亮点、所需联网权限（如有），可直接粘贴效果截图…
+    validations:
+      required: true

@@ -1,0 +1,28 @@
+name: 插件异常反馈
+description: 报告官方插件运行异常、下载失败或 MD5 校验报错
+title: "[Plugin Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: plugin-id
+    attributes:
+      label: 插件名称与版本
+      placeholder: 例如：歌词面板 v1.1.2
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: 次元电台主程序版本
+      placeholder: 例如：v1.0.1
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述与相关日志
+      placeholder: 描述复现步骤，可附上 %LocalAppData%\DimensionalRadio\logs\ 中的相关日志片段…
+    validations:
+      required: true
