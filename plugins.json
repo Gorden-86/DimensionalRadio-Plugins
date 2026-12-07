@@ -64,12 +64,12 @@
                         "name":  "在线歌词",
                         "description":  "按歌名和歌手找歌词，支持 Apple 逐字、网易云、QQ 音乐、酷狗和 LRCLIB。",
                         "author":  "Dimensional Radio",
-                        "version":  "1.4.1",
+                        "version":  "1.4.2",
                         "kind":  "lyrics",
                         "license":  "Apache-2.0",
                         "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
                         "file":  "DimensionalRadio.Plugins.Lyrics.dll",
-                        "fileMd5":  "27d59a03b1bd9e6723ebb6b3a4aae243",
+                        "fileMd5":  "9b04c34bbec1d73c3f7f7ef1e8ce7e06",
                         "deps":  [
                                      {
                                          "file":  "ChineseConverter.dll",
@@ -97,9 +97,9 @@
                                      }
                                  ],
                         "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyrics-plugin.zip",
-                        "md5":  "f47fc4d034d688967945f0873f7c8898",
-                        "size":  7150364,
-                        "notes":  "1.4.1：修复日文歌词被繁体转简体误伤汉字的问题；补齐使用协议与隐私政策声明。",
+                        "md5":  "e15078e4bf0c0b40cf32b540e643324d",
+                        "size":  7150473,
+                        "notes":  "1.4.2：支持读取内存 songId 直接拉取网易云歌词，跳过搜索并减少误匹配。",
                         "recommended":  true,
                         "termsOfUse":  "- 本插件仅按当前播放曲目在线检索歌词用于本地实时展示，不提供音视频下载或再分发。\n- 歌词内容来源于对应第三方平台及公共歌词库，版权归原权利人所有，仅供个人学习与桌面欣赏使用。",
                         "privacyPolicy":  "- **网络请求**：切歌时将正在播放曲目的歌名、歌手、专辑名与时长发送到你在设置中启用的公开歌词接口（Apple 曲库 / lrc.red、网易云音乐、QQ 音乐、酷狗音乐、LRCLIB）以检索歌词。\n- **数据范围**：请求仅包含曲目元数据，不携带你的个人身份信息；对应请求受各第三方服务商的隐私政策约束。"
@@ -228,7 +228,7 @@
                         "notes":  "1.0.1：卡片配色新增「跟随程序主题」，随主程序深浅主题与样式包实时同步换装。"
                     },
                     {
-                        "id":  "lyricsoffset",
+                        "id":  "lyrics-offset",
                         "name":  "歌词偏移",
                         "description":  "桌面歌词快慢不对时整体调偏移，数据层平移，所有歌词显示一起生效。",
                         "author":  "Dimensional Radio",
