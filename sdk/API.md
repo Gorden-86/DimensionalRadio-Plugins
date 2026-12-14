@@ -1,6 +1,6 @@
 # 插件接口参考
 
-全部接口定义在 `DimensionalRadio.Plugin.Abstractions`（SDK v1.4.1 / 契约 v1）。本文按"你必须实现 → 按需实现 → 宿主给你什么 → 数据长什么样 → 预留扩展点"排序，每条接口列成员签名和触发时机。
+全部接口定义在 `DimensionalRadio.Plugin.Abstractions`（SDK v1.6.0 / 契约 v1）。本文按"你必须实现 → 按需实现 → 宿主给你什么 → 数据长什么样 → 预留扩展点"排序，每条接口列成员签名和触发时机。
 
 ## 一、基座：IRadioPlugin（必须实现）
 
@@ -497,6 +497,8 @@ public sealed class MyOnlinePlugin : IRadioPlugin, ILegalNoticePlugin
 | `GetThemePalette` | `ThemePalette? ()` | （v1.4.1 新增）主程序当前生效主题的完整色盘快照（明暗标记 + 底色/面板/文字/强调/边框），供桌面组件做「跟随程序主题」实时换装；换主题时宿主会自动广播 `RefreshPanel()`；旧宿主默认返回 null |
 | `GetPlayback` | `PlaybackInfo? ()` | （v1.4.0 新增）当前播放快照（曲名、歌手、专辑、进度与总时长）；无会话或旧宿主返回 null |
 | `SendMediaCommand` | `void (MediaCommand command, double? seekSeconds = null)` | （v1.4.0 新增）向当前系统媒体会话下发播控指令（`PlayPause` / `Previous` / `Next` / `Seek`） |
+| `GetHostControlState` | `HostControlState? ()` | （v1.6.0 新增）获取主程序当前壁纸、演出与播放器跳转能力状态快照；旧宿主默认返回 null |
+| `SendHostCommand` | `void (HostControlCommand command)` | （v1.6.0 新增）向主程序下发壁纸或演出控制指令（`ToggleWallpaperPause` / `ToggleWallpaperAudio` / `ExitWallpaper` / `ToggleShow` / `ToggleShowPause`）；旧宿主默认空实现 |
 | `ReadAudioSpectrum` | `bool (Span<float> destination)` | （v1.4.0 新增）读取系统默认输出设备的实时音频频谱电平（0–1），按对数频率划分为 `destination.Length` 个频段；宿主按需启停并多插件共享同一份 FFT 结果，有有效音频信号返回 `true`，静音或旧宿主返回 `false` |
 | `Log` | `void (string message)` | 写主程序日志，带插件 Id 前缀 |
 
@@ -543,6 +545,9 @@ throw new PluginException("这个字幕文件里没有可用的歌词行");
 | `ThemePalette` | IsLight, Background, Panel, PanelAlt, Text, Muted, Accent, Border | 主程序当前生效主题的色盘快照，由 `IPluginContext.GetThemePalette()` 返回，颜色均为带 `#` 的 hex |
 | `PlaybackInfo` | HasSession, IsPlaying, Title, Artist, Album, PositionSeconds, DurationSeconds | 当前播放曲目快照，由 `IPluginContext.GetPlayback()` 返回 |
 | `MediaCommand` | PlayPause / Previous / Next / Seek | 播控指令枚举，配合 `IPluginContext.SendMediaCommand` 使用 |
+| `HostControlState` | WallpaperActive, WallpaperPaused, WallpaperAudioEnabled, WallpaperTitle, ShowEnabled, ShowPaused, CanSeek | （v1.6.0 新增）主程序壁纸、演出与播放器跳转能力状态快照，由 `IPluginContext.GetHostControlState()` 返回 |
+| `HostControlCommand` | ToggleWallpaperPause / ToggleWallpaperAudio / ExitWallpaper / ToggleShow / ToggleShowPause | （v1.6.0 新增）壁纸与演出控制指令枚举，配合 `IPluginContext.SendHostCommand` 使用 |
+| `IShowPanelPlugin` | ShowHosted, CreateShowPanel() | （v1.5.0 新增）向桌面演出舞台提供嵌入式面板（配套 `IShowPanel` / `IShowPanelStyle` / `IShowPanelAccent` / `IShowPanelRefresh` / `ILyricsShowPanel`） |
 | `OssNotice` | Name, Version, License, Url, Usage | 一条开源致谢 |
 
 ## 五、设置项模型（PluginSetting）

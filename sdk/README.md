@@ -2,8 +2,8 @@
 
 次元电台的插件 = 一个实现 `IRadioPlugin` 能力接口的 .NET 类库。引用这个 SDK 包，写完打包成 zip，就能被主程序加载。
 
-- SDK 包：本目录的 `DimensionalRadio.Plugin.Abstractions.1.4.1.nupkg`
-- 契约版本：1（契约号和包版本是两回事：契约是协议，包是工具；1.4.x 均为非破坏性扩展，旧插件无需重编）
+- SDK 包：本目录的 `DimensionalRadio.Plugin.Abstractions.1.6.0.nupkg`
+- 契约版本：1（契约号和包版本是两回事：契约是协议，包是工具；1.4.x ~ 1.6.x 均为非破坏性扩展，旧插件无需重编）
 - 接口逐条参考（成员签名、触发时机、数据记录、预留扩展点）：[API.md](API.md)
 
 ## 快速开始
@@ -21,7 +21,7 @@
        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
      </PropertyGroup>
      <ItemGroup>
-       <PackageReference Include="DimensionalRadio.Plugin.Abstractions" Version="1.4.1" />
+       <PackageReference Include="DimensionalRadio.Plugin.Abstractions" Version="1.6.0" />
      </ItemGroup>
    </Project>
    ```
@@ -60,6 +60,7 @@
 | `IDesktopPanelPlugin` | 往桌面摆常驻装饰窗（频谱、氛围灯这类） | 启动、重载、设置保存后调 `RefreshPanel`，摆不摆插件自己定 |
 | `ILockablePanelPlugin` | 面板窗口纳入宿主窗口注册表，支持「锁定全部挂件」下发 | 托盘菜单的挂件管理；面板点锁后宿主自动收到通报 |
 | `ILyricsPanelPlugin` | 歌词显示面板：宿主每帧推进度，插件自己画多行/逐字/动画 | 官方 `lyrics-panel`；桌面歌词卡收起也照推帧 |
+| `IShowPanelPlugin` | （v1.5.0 新增）向桌面演出舞台提供嵌入式面板内容 | 唱片/警戒线演出舞台内嵌频谱、多行歌词；接管期间自动收起独立桌面窗 |
 | `IOpenSourcePlugin` | 声明插件引入的第三方开源库 | 设置页「开源许可」弹窗的「插件使用的开源项目」分组 |
 | `ILegalNoticePlugin` | 声明插件的隐私政策与使用协议（Markdown，可选） | 已安装时动态汇总进主程序「隐私政策」，并在插件设置页底部提供查看按钮 |
 
@@ -132,6 +133,7 @@ public sealed class MyLyricsPlugin : ILyricsPlugin
 - **拿播放与音频上下文**：
   - `GetCoverImage()` 拿当前封面字节、`GetCoverAccent()` 拿宿主统一提取的封面主强调色 hex、`GetThemeAccent()` 拿程序强调色；
   - `GetPlayback()` 拿当前曲目与实时进度快照、`SendMediaCommand(...)` 下发播控与拖动进度指令；
+  - `GetHostControlState()` 拿壁纸/演出/可跳转能力状态、`SendHostCommand(...)` 下发壁纸暂停、静音、退出及演出开关/暂停指令（v1.6.0 新增）；
   - `ReadAudioSpectrum(Span<float>)` 读宿主共享的 WASAPI 回环实时频谱电平（0–1，多插件复用同一份 FFT，零额外采集开销）。
 - **写日志**：`IPluginContext.Log(message)`，落在主程序日志里，带插件 Id 前缀。
 
