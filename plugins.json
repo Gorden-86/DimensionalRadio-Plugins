@@ -252,19 +252,19 @@
                         "name":  "桌面频谱",
                         "description":  "在桌面上摆一条实时音频频谱。",
                         "author":  "Dimensional Radio",
-                        "version":  "1.0.6",
+                        "version":  "1.0.7",
                         "kind":  "plugin",
                         "license":  "Apache-2.0",
                         "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
                         "file":  "DimensionalRadio.Plugins.Spectrum.dll",
-                        "fileMd5":  "a4124f54028b3bea7d1718962d89e05f",
+                        "fileMd5":  "7a8f028342fcada43c1c9fb0d47fca81",
                         "deps":  [
 
                                  ],
                         "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/spectrum-plugin.zip",
-                        "md5":  "679501658b0f04cc8d602c2efd56de6b",
-                        "size":  29850,
-                        "notes":  "1.0.6：支持嵌入桌面演出舞台，优化实时频谱渲染效果。"
+                        "md5":  "02fdda422b64f44106d2f92063812f73",
+                        "size":  29915,
+                        "notes":  "1.0.7：修复与桌面演出共用时的跨线程笔刷崩溃。"
                     },
                     {
                         "id":  "nixie-clock",
