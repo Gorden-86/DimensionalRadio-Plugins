@@ -64,12 +64,12 @@
                         "name":  "在线歌词",
                         "description":  "按歌名和歌手找歌词，支持 Apple 逐字、网易云、QQ 音乐、酷狗和 LRCLIB。",
                         "author":  "Dimensional Radio",
-                        "version":  "1.4.3",
+                        "version":  "1.4.4",
                         "kind":  "lyrics",
                         "license":  "Apache-2.0",
                         "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
                         "file":  "DimensionalRadio.Plugins.Lyrics.dll",
-                        "fileMd5":  "0b1c0ebf0a979751f7777fe989e7c5b1",
+                        "fileMd5":  "12858dd05257e4b3ee13dd0cf0432661",
                         "deps":  [
                                      {
                                          "file":  "ChineseConverter.dll",
@@ -97,9 +97,9 @@
                                      }
                                  ],
                         "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/lyrics-plugin.zip",
-                        "md5":  "9b0c72eaa9270be1cc81c38100333b72",
-                        "size":  7213232,
-                        "notes":  "1.4.3：桌面歌词的开关和显示项移到主程序设置，插件不再声明这组设置；匹配评分与译名后缀清洗改用 SDK 1.5.0 的 LyricMatch；依赖 System.Formats.Cbor 升到 11.0.1，修复高危 DoS 漏洞 CVE-2026-128145。",
+                        "md5":  "4ccaeb9844eb6f51e1d2f28fef8153a5",
+                        "size":  7213264,
+                        "notes":  "1.4.4：修复国内平台歌词召回异常并提升多源稳定性。",
                         "recommended":  true,
                         "termsOfUse":  "- 本插件仅按当前播放曲目在线检索歌词用于本地实时展示，不提供音视频下载或再分发。\n- 歌词内容来源于对应第三方平台及公共歌词库，版权归原权利人所有，仅供个人学习与桌面欣赏使用。",
                         "privacyPolicy":  "- **网络请求**：切歌时将正在播放曲目的歌名、歌手、专辑名与时长发送到你在设置中启用的公开歌词接口（Apple 曲库 / lrc.red、网易云音乐、QQ 音乐、酷狗音乐、LRCLIB）以检索歌词。\n- **数据范围**：请求仅包含曲目元数据，不携带你的个人身份信息；对应请求受各第三方服务商的隐私政策约束。"
@@ -271,19 +271,50 @@
                         "name":  "辉光管时钟",
                         "description":  "桌面上的辉光管时钟与世界线变动率演示。",
                         "author":  "Dimensional Radio",
-                        "version":  "1.1.3",
+                        "version":  "1.2.0",
                         "kind":  "plugin",
                         "license":  "Apache-2.0",
                         "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
                         "file":  "DimensionalRadio.Plugins.NixieClock.dll",
-                        "fileMd5":  "9464a13cf4d3965e04171cb9cec9b911",
+                        "fileMd5":  "82810c98e92ba65301a0e23edc719859",
                         "deps":  [
 
                                  ],
                         "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/nixieclock-plugin.zip",
-                        "md5":  "c771727470e7b4aca599aad18e1c2699",
-                        "size":  787240,
-                        "notes":  "1.1.3：新增「固定于桌面」选项；变动率提示音新增「无声」选项。"
+                        "md5":  "99951cafaaa3beb226bce0fef7b2a33c",
+                        "size":  789179,
+                        "notes":  "1.2.0：新增《命运石之门》相关曲目世界线数值自动联动，切歌或暂停后自动收起。"
+                    },
+                    {
+                        "id":  "remote-control",
+                        "name":  "远程遥控",
+                        "description":  "局域网内用手机、平板或网页扫码直连控制播放、系统音量、壁纸演出并查看实时滚动歌词。",
+                        "author":  "Gorden",
+                        "version":  "1.0.0",
+                        "kind":  "plugin",
+                        "license":  "Apache-2.0",
+                        "homepage":  "https://github.com/Gorden-86/DimensionalRadio-Plugins",
+                        "file":  "DimensionalRadio.Plugins.RemoteControl.dll",
+                        "fileMd5":  "305b27539d1e2fda5621188e165fa9fb",
+                        "deps":  [
+                                     {
+                                         "file":  "Microsoft.Windows.SDK.NET.dll",
+                                         "md5":  "a8b275816ac08b2c37d68de0f1fc9cd2"
+                                     },
+                                     {
+                                         "file":  "QRCoder.dll",
+                                         "md5":  "50f3c4e1f42753ed72d07138ac9b7a73"
+                                     },
+                                     {
+                                         "file":  "WinRT.Runtime.dll",
+                                         "md5":  "80c1b6bf5782edff7978dd2ea891ee87"
+                                     }
+                                 ],
+                        "downloadUrl":  "https://raw.githubusercontent.com/Gorden-86/DimensionalRadio-Plugins/main/packages/remotecontrol-plugin.zip",
+                        "md5":  "c4fc49e47a0a1382af74f5ec72cd1412",
+                        "size":  6510781,
+                        "notes":  "1.0.0：首发，支持局域网扫码直连、实时滚动歌词、播控/音量/壁纸演出控制、防爆破鉴权与轻量操作 Toast。",
+                        "recommended":  true
                     },
                     {
                         "id":  "teal",
